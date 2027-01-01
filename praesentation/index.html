@@ -1405,7 +1405,7 @@
     const w = el.offsetWidth;
     const h = el.offsetHeight;
 
-    const scale = Math.min((vw - pad * 2) / w, (vh - pad * 2 - 44) / h) * 1.2;
+    const scale = Math.min((vw - pad * 2) / w, (vh - pad * 2 - 44) / h) * 1.5;
     const tx = vw / 2 - (x + w / 2) * scale;
     const ty = (vh - 24) / 2 - (y + h / 2) * scale;
     world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
