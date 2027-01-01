@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Moderations-Notizen & Knaller-Sätze — Annie Kristina Börjesson (30–40 Min.)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm 16mm 17mm 16mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ink: #16181B;
+      --muted: #525861;
+      --red: #B22227;
+      --red-bg: #FDF1F1;
+      --blue: #1D4E89;
+      --blue-bg: #F1F6FC;
+      --amber: #8A5A10;
+      --amber-bg: #FDF7E6;
+      --rule: #DAD6CC;
+      --font-sans: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --font-serif: 'Georgia', serif;
+      --font-mono: 'SF Mono', 'Menlo', 'Courier New', monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--ink);
+      font-size: 10.2pt;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .header {
+      border-bottom: 2.5px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-sub {
+      font-family: var(--font-mono);
+      font-size: 8.5pt;
+      color: var(--red);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 3px;
+    }
+
+    .header-title {
+      font-size: 20pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-meta {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 8pt;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: #F6F4EF;
+      border: 1px solid var(--rule);
+      padding: 8px 12px;
+      font-size: 8.5pt;
+      margin-bottom: 15px;
+    }
+
+    .card {
+      border: 1px solid var(--rule);
+      margin-bottom: 13px;
+      background: #FFFFFF;
+    }
+
+    .card-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #17191C;
+      color: #FFFFFF;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .card-bar.knaller {
+      background: var(--red);
+    }
+
+    .card-body {
+      padding: 10px 14px;
+    }
+
+    .notes {
+      margin: 0 0 8px 17px;
+      font-size: 10pt;
+      color: #20242A;
+    }
+
+    .notes li {
+      margin-bottom: 5px;
+    }
+
+    .notes li strong {
+      color: #111316;
+    }
+
+    .falle {
+      background: var(--blue-bg);
+      border-left: 3.5px solid var(--blue);
+      padding: 7px 11px;
+      margin: 8px 0;
+      font-family: var(--font-serif);
+      font-size: 10.2pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .falle-lbl {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .drop {
+      background: var(--red-bg);
+      border-left: 4px solid var(--red);
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-family: var(--font-serif);
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #8F171B;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .drop-lbl {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: var(--red);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .ask {
+      background: #F4F5F7;
+      border-left: 3px solid #17191C;
+      padding: 6px 11px;
+      margin: 8px 0 2px 0;
+      font-size: 9.6pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .ask-lbl {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      font-weight: 800;
+      color: #17191C;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .klick {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 7.8pt;
+      font-weight: 800;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid #E8D296;
+      padding: 0.5px 5px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    /* =========================================================
+     MOBILE OPTIMIZATION (iPhone / Smartphone — zero zooming!)
+  ========================================================= */
+    @media screen and (max-width: 720px) {
+      body {
+        padding: 14px 14px 48px 14px;
+        background: #F4F2EC;
+        font-size: 16.5px;
+        line-height: 1.58;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding-bottom: 12px;
+      }
+
+      .header-title {
+        font-size: 24px;
+      }
+
+      .header-sub {
+        font-size: 11px;
+      }
+
+      .header-meta {
+        text-align: left;
+        font-size: 11.5px;
+      }
+
+      .legend {
+        font-size: 13px;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .card {
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      }
+
+      .card-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        padding: 10px 14px;
+        font-size: 12.5px;
+      }
+
+      .card-body {
+        padding: 14px 15px;
+      }
+
+      .notes {
+        font-size: 16px;
+        margin-left: 18px;
+      }
+
+      .notes li {
+        margin-bottom: 10px;
+      }
+
+      .falle,
+      .drop,
+      .ask {
+        font-size: 16.5px;
+        padding: 12px 14px;
+        margin: 12px 0;
+      }
+
+      .falle-lbl,
+      .drop-lbl,
+      .ask-lbl {
+        font-size: 11px;
+        margin-bottom: 4px;
+      }
+
+      .klick {
+        font-size: 12px;
+        padding: 2px 7px;
+      }
+    }
+  
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      background: #17191C;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 9pt;
+    }
+    .top-nav a {
+      color: #FAF7F0;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 150ms ease;
+    }
+    .top-nav a:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .top-nav a.pres-link {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+    .top-nav a.pres-link:hover {
+      background: #C92A2F;
+    }
+    @media print {
+      .top-nav { display: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="top-nav" aria-label="Seitennavigation">
+    <a href="../">← Übersicht</a>
+    <a class="pres-link" href="../praesentation/">Zur Präsentation →</a>
+  </nav>
+
+
+  <header class="header">
+    <div>
+      <div class="header-sub">AUSFÜHRLICHE NOTIZEN + AUSFORMULIERTE KNALLER-SÄTZE</div>
+      <div class="header-title">Der Fall Annie Kristina Börjesson</div>
+    </div>
+    <div class="header-meta">
+      DAUER: 30–40 MIN. · 24 KLICKS<br>
+      TASTEN: → / SPACE · O = WAND · F = VOLLBILD<br>
+      100 % SPOILERFREI & PODCAST-NAH
+    </div>
+  </header>
+
+  <div class="legend">
+    <span><strong>• Ausführliche Notizen:</strong> frei & locker erzählen</span>
+    <span><strong style="color:#1D4E89;">Blauer Kasten:</strong> Falsche Fährte (wörtlich)</span>
+    <span><strong style="color:#B22227;">Roter Kasten:</strong> Knaller-Satz (wörtlich + Pause!)</span>
+    <span><span class="klick">KLICK XX</span> genau hier weiterdrücken</span>
+  </div>
+
+  <!-- 1. EINSTIEG -->
+  <section class="card">
+    <div class="card-bar">
+      <span>KLICK 01 / 24 · GANZE WAND (SPOILERFREIER EINSTIEG)</span>
+      <span>00:00 – 02:30</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li>Publikum kurz auf die Kork-Pinnwand schauen lassen – bewusst <strong>nichts</strong> vorwegnehmen (kein
+          Suizid, kein Mord, keine Regierung).</li>
+        <li>Erklären: Alles auf dieser Wand gehört zu einem einzigen Dezember-Wochenende 2005 in Schottland; wir rollen
+          den Fall Spur für Spur genau so auf, wie er damals bekannt wurde.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2. ANNIE -->
+  <section class="card">
+    <div class="card-bar">
+      <span>KLICK 02 / 24 · WER WAR ANNIE KRISTINA BÖRJESSON?</span>
+      <span>02:30 – 06:30</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 02</span> <strong>Eckdaten:</strong> 30 Jahre alt, geboren & aufgewachsen in
+          Schweden, extrem enges Verhältnis zu Mutter <strong>Guje</strong> und ihrem Bruder.</li>
+        <li><strong>Umzug nach Edinburgh (vor ca. 1 Jahr):</strong> Sprachbegeistert (spricht <strong>5–6
+            Sprachen</strong>), wollte im Ausland studieren, etwas Neues sehen – total in Schottland verliebt (Foto mit
+          Schottland-Mütze).</li>
+        <li><strong>Alltag in Schottland:</strong> Wohnt in einer <strong>4er-Frauen-WG</strong>; finanziert sich durch
+          Nebenjob bei <em>The Scottish Whisky Company</em> (Touristenzentrum, liebt Kontakt mit Menschen).</li>
+        <li><strong>Leidenschaften & Charakter:</strong> Begeisterte <strong>Musikerin</strong> (singt in eigener Band),
+          geht super gern tanzen – auch alleine in Clubs. Von Familie & Freunden beschrieben als lebensfroh, herzlich,
+          unabhängig, stark, hilfsbereit – aber auch <strong>sehr vertrauensselig</strong> (vertraut Fremden extrem
+          schnell).</li>
+        <li><strong>Wichtig fürs Publikum merken (Setup für später!):</strong>
+          (1) ihr auffällig <strong>langes, blondes Haar</strong>;
+          (2) Riesen-Vorfreude auf Weihnachten in Schweden: feste Pläne mit bester Freundin <strong>Maria</strong> (zu
+          <strong>IKEA</strong> fahren, Weihnachtsgeschenke kaufen) und sogar schon ein gebuchter
+          <strong>Friseurtermin</strong> in der Heimat.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. FREITAG + GELDAUTOMAT + TICKET -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 03–05 / 24 · KNALLER 1: DER FLIEGER LANDET OHNE ANNIE</span>
+      <span>06:30 – 12:00</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><strong>Freitagabend, 02.12.2005 (Edinburgh):</strong> Annie besucht Kollegin <strong>Cat</strong> auf der
+          Arbeit zum Quatschen – super Laune, freut sich auf Schweden.</li>
+        <li><strong>Der mysteriöse Anruf:</strong> Mitten im Gespräch klingelt Annies Handy → geht ein Stück weg → Cat
+          hört nicht, wer dran ist, schnappt aber Annies Satz auf: <em>„Du musst mir vertrauen – ich muss hier etwas in
+            Ordnung bringen.“</em> → Cat fragt besorgt nach → Annie wiegelt ab, würgt Gespräch ab und geht. <em>(Nicht
+            verraten, wer angerufen hat – Auflösung kommt erst bei Klick 20!)</em></li>
+        <li><span class="klick">KLICK 03</span> <strong>Samstag, 03.12., 14:17 Uhr (Glasgow Central):</strong> Packt
+          kleine Reisetasche + Reisepass, fährt 1,5 Std. per Zug nach Glasgow (Flüge ab Prestwick vermutlich günstiger).
+          Beim Umsteigen am Geldautomaten: <strong>100 £ abgelehnt</strong>, eine Minute später <strong>50 £
+            abgelehnt</strong> – Konto offenbar leer.</li>
+        <li><span class="klick">KLICK 04</span> <strong>Flug nach Schweden:</strong> Steigt trotzdem in den nächsten Zug
+          zum Flughafen Glasgow Prestwick (unklar, ob Ryanair-Ticket schon vorher gekauft oder Last-Minute geplant war).
+        </li>
+      </ul>
+      <div class="falle">
+        <span class="falle-lbl">Falsche Fährte (wörtlich)</span>
+        „Klingt erst mal nach typischem Reisestress: Konto leer, vielleicht konnte sie das Ticket nicht mehr bezahlen
+        oder hat einfach den Anschlusszug verpasst…“
+      </div>
+      <div class="drop">
+        <span class="drop-lbl"><span class="klick">KLICK 05</span> Stempel „NICHT AN BORD“ knallt drauf · 2 Sek.
+          Pause</span>
+        „Das Flugzeug nach Schweden hebt pünktlich ab. Der Flieger landet planmäßig in Göteborg – aber ohne Annie. Und
+        das Verrückte: Sie hat den Zug nicht verpasst. Sie stand längst im Flughafen.“
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CCTV -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 06–08 / 24 · CCTV: DIE 3 UNÜBERWACHTEN MINUTEN</span>
+      <span>12:00 – 16:30</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 06</span> <strong>15:14 Uhr (Kamera 1 · Fußgängertunnel):</strong> Bild schärft
+          sich nach dem Zoom! Beschreiben: dunkle Jacke, rotes T-Shirt, weite Jeans, helle Sneaker, Reisetasche
+          umgehängt, eine Hand lässig in der Hosentasche, Zigarette – <strong>absolut entspannt</strong>. Geht ins
+          Terminal, bleibt nur <strong>5 Minuten</strong>, checkt <strong>nicht</strong> ein, geht allein wieder raus.
+        </li>
+        <li><span class="klick">KLICK 07</span> <strong>Der blinde Fleck:</strong> Geht nicht zum Bahnhof, sondern für
+          <strong>3 Minuten</strong> auf den <strong>Kurzzeitparkplatz</strong> vor dem Terminal – einziger Bereich ohne
+          Kameras.
+        </li>
+        <li><span class="klick">KLICK 08</span> <strong>~15:23 Uhr (Kamera 2 · Rückkehr):</strong> Bild schärft sich &
+          zoomt aufs Gesicht! Komplett veränderte Mimik: <strong>aufgerissene Augen, offener Mund,
+            gestresst/geschockt</strong>. Beste Freundin Maria sagte später: <em>„Wenn Annie so guckt, ist sie richtig
+            sauer und genervt auf jemanden.“</em> Verlässt den Flughafen direkt danach endgültig.</li>
+        <li><strong>Spätere angebliche Sichtungen (dünne Indizien):</strong>
+          (1) <strong>16:05 Uhr Station Road:</strong> extrem unscharfe Kamera, dunkle Jacke/helle Schuhe – man erkennt
+          fast nichts, Polizei sagt trotzdem „war Annie“;
+          (2) <strong>Zeugin am Strand (400 m entfernt):</strong> Polizei schrieb, sie habe Annie erkannt –
+          <strong>Zeugin widersprach später energisch</strong> (viel zu weit weg!).
+        </li>
+      </ul>
+      <div class="ask">
+        <span class="ask-lbl">Kurze Frage ans Publikum</span>
+        „Was glaubt ihr – was kann in nur drei Minuten auf einem Flughafenparkplatz passiert sein, dass sie so aussieht
+        und nicht nach Hause fliegt?“
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. FUNDORT + KARTE -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 09–10 / 24 · SONNTAGMORGEN AM STRAND & DIE 48-STUNDEN-KARTE</span>
+      <span>16:30 – 20:00</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 09</span> <strong>Sonntag, 04.12.2005, früh morgens (Prestwick Beach):</strong>
+          Ruhiger schottischer Winterstrand, ca. 30 Gehminuten vom Flughafen entfernt. Spaziergänger mit
+          <strong>Schäferhund</strong> läuft an der kleinen Mauer zur Straße entlang.
+        </li>
+        <li><strong>Auffindesituation:</strong> Sieht Person im Sand liegen, schaut über die Mauer → Beine Richtung
+          Meer, Kopf Richtung Mauer, alle Viere von sich gestreckt, Gesicht im nassen Sand → schläft nicht, <strong>ist
+            tot</strong>.</li>
+        <li><strong>Tatort unter Zeitdruck:</strong> Polizei rückt an, muss sich wegen <strong>Ebbe / zurückkommender
+            Flut</strong> extrem beeilen (Spuren drohen weggespült zu werden). Ringsum: Jacke, Reisetasche, verstreute
+          Klamotten, Portemonnaie & Ausweis → schnell klar: <strong>Es ist Annie.</strong></li>
+        <li><span class="klick">KLICK 10</span> <strong>Schottland-Karte (Route zeichnet sich live):</strong> Kurz alle
+          4 Stationen der letzten 48 Stunden zusammenfassen (Edinburgh → Glasgow Central → Prestwick Airport → Prestwick
+          Beach).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. POLIZEI + WASSERLEICHEN-EXPERIMENT -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 11–13 / 24 · KNALLER 2: DAS WASSERLEICHEN-EXPERIMENT</span>
+      <span>20:00 – 25:00</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 11</span> <strong>1. Obduktion in Schottland (Dr. Stuart Hamilton, BBC-Doku
+            <em>Body on the Beach</em>):</strong> Schaumige Masse in der Lunge → klares Zeichen für
+          <strong>Ertrinken</strong>; im schottischen Bericht <strong>keine äußeren Verletzungen</strong> vermerkt; kein
+          Abschiedsbrief.
+        </li>
+        <li><span class="klick">KLICK 12</span> <strong>Stempel „AKTE GESCHLOSSEN · SUIZID“ knallt drauf:</strong> Schon
+          am <strong>5. Dezember – nur 24 Stunden nach dem Fund!</strong> – steht im Schriftverkehr nach Schweden fest:
+          Suizid ohne Fremdverschulden. Familie weigert sich, das zu glauben.</li>
+        <li><span class="klick">KLICK 13</span> <strong>BBC-Rettungsschwimmer-Experiment (Skizze erklären!):</strong>
+          Strand extrem flach → Rettungsschwimmer muss <strong>800 m</strong> (acht Fußballfelder!) ins eiskalte
+          Dezemberwasser waten bis ~2 m Tiefe (1,72 m Körpergröße). Dr. Hamilton: Solange man stehen kann, kämpft der
+          Reflex gegen das Ertrinken; Annie war zudem <strong>Top-Schwimmerin (Schwimmbad-Dauerkarte)</strong>.
+          <em>(Fairer Punkt pro Polizei: im Dezemberwasser kühlt man extrem schnell aus.)</em>
+        </li>
+      </ul>
+      <div class="falle">
+        <span class="falle-lbl">Falsche Fährte — Der Puppen-Test (wörtlich)</span>
+        „Dann macht der Rettungsschwimmer den Wasserleichen-Nachbau: Er wirft 800 Meter draußen eine Puppe in Annies
+        Größe samt Tasche und Jacke ins Meer. Erst treibt alles weit auseinander – aber nach Ebbe liegt tatsächlich
+        alles wieder nah beieinander! Im ersten Moment denkt man: Krass, vielleicht hatte die Polizei ja doch recht…“
+      </div>
+      <div class="drop">
+        <span class="drop-lbl">Überleitung zum nächsten Schock</span>
+        „…aber zwölf Tage später werden Annies Leichnam und ihre Sachen nach Schweden überführt – und dort öffnen ihre
+        Eltern ihr Handy.“
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SCHWEDEN HANDY & DATEN -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 14–15 / 24 · KNALLER 3: HANDY, SAND & GELÖSCHTE DATEN</span>
+      <span>25:00 – 29:00</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 14</span> <strong>Schnelle Übergabe:</strong> Weil die Polizei den Fall nach 24
+          Std. als Suizid abschloss, gingen Kleidung, Tasche & Handy ohne gründliche Spurensicherung als Nachlass an die
+          Eltern.</li>
+        <li><strong>Nokia 3310 (Polaroid):</strong> Eltern öffnen den festen Rückdeckel & nehmen den Akku für die
+          SIM-Karte raus → dahinter noch <strong>zusammengepresster Sand</strong>! Beweis: Schottische Polizei hat das
+          Handy <strong>nicht einmal geöffnet</strong> und die SIM nie ausgelesen.</li>
+        <li><strong>Filofax (Polaroid):</strong> Ihr ständiger Kalender/Notizbuch mit allen Kontakten fehlt spurlos.
+        </li>
+        <li><span class="klick">KLICK 15</span> <strong>E-Mail-Postfach:</strong> Posteingang, Gesendet, Papierkorb,
+          Spam – <strong>jede einzelne Mail komplett gelöscht</strong>.</li>
+      </ul>
+      <div class="drop">
+        <span class="drop-lbl">Knaller-Satz · 3 Sekunden Pause</span>
+        „Und dann kommt die Antwort vom Mobilfunkanbieter: In den letzten vier Tagen vor Annies Tod gab es angeblich
+        NULL ein- und ausgehende Anrufe! Null – obwohl ihre Kollegin Cat am Freitagabend live danebenstand, als Annies
+        Handy klingelte und sie telefonierte!“
+      </div>
+      <div class="ask">
+        <span class="ask-lbl">Kurze Frage ans Publikum</span>
+        „Wie können Anrufe aus den Daten eines Mobilfunkanbieters verschwinden – und wer löscht ein komplettes
+        Postfach?“
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. OBDUKTIONEN IM WIDERSPRUCH + ALGEN -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 16–18 / 24 · KNALLER 4: ZWEITE OBDUKTION & SÜSSWASSER-ALGEN</span>
+      <span>29:00 – 33:30</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 16</span> <strong>Links (1. Obduktion Schottland):</strong> Keine Verletzungen
+          erwähnt, Haare unauffällig, ertrunken im Meer. Als die Familie die <strong>Originalfotos der ersten
+            Obduktion</strong> sehen will – um selbst zu prüfen, ob Verletzungen/Haare schon direkt nach dem Fund so
+          waren –, verweigern die schottischen Behörden die Herausgabe. Offizielle Ausrede: <em>„zu belastend“</em>.
+        </li>
+        <li><span class="klick">KLICK 17</span> <strong>Rechts („≠ WIDERSPRUCH“ — 2. Obduktion London &
+            Schweden):</strong> Schwedische Bestatterin & Rechtsmedizin sind schockiert; eine Journalistin entdeckt
+          später zudem eine <strong>zweite Obduktion in London</strong> (auf dem Weg nach Schweden):
+          <br>– <strong>Blaue Flecken:</strong> Torso hüftaufwärts, Gesicht & Hals! Entstehen <strong>nur zu
+            Lebzeiten</strong> (und ohne Abschürfungen nicht von Steinen im Meer). In Schottland verschwiegen –
+          <strong>im Londoner Bericht klar vermerkt!</strong>
+          <br>– <strong>Die Haare:</strong> Trotz gebuchtem Friseurtermin in Schweden waren ihre langen blonden Haare
+          <strong>grob bis zu den Schultern abgesäbelt</strong> + eine <strong>kahle Stelle</strong> am Kopf (Haare
+          ausgerissen).
+        </li>
+      </ul>
+      <div class="falle">
+        <span class="falle-lbl">Falsche Fährte (wörtlich)</span>
+        „Spätestens jetzt ist klar: Das war kein friedlicher Suizid. Man denkt: Okay, sie wurde also mit Gewalt im Meer
+        unter Wasser gedrückt. Doch dann drängt die Familie auf einen Kieselalgen-Test im Labor…“
+      </div>
+      <div class="drop">
+        <span class="drop-lbl"><span class="klick">KLICK 18</span> Labor-Schock · ganz langsam aussprechen!</span>
+        „Im Gewebe findet man extrem viele Kieselalgen – sie hat lange versucht, unter Wasser zu atmen. Aber:
+        Meerwasser-Kieselalgen sind RUND. Die Algen in Annies Körper waren LÄNGLICH – und die gibt es NUR in Süßwasser!
+        Sie ist gar nicht im Meer ertrunken.“
+      </div>
+      <ul class="notes" style="margin-top: 6px;">
+        <li><strong>Theorie der Familie:</strong> Woanders in Süßwasser ertränkt und über eine <strong>nahegelegene
+            Rampe mit dem Auto</strong> an den Prestwick Beach gebracht.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 9. FALSCHER MARTIN & TELEFONZELLE -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 19–20 / 24 · FALSCHE FÄHRTE: DER FALSCHE „MARTIN“ & TELEFONZELLE</span>
+      <span>33:30 – 37:30</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 19</span> <strong>Spur „Martin“ (Sommer 2005):</strong> Allein im Club charmanten
+          Mann kennengelernt, angeblich schottischer Rugby-Spieler „Martin“ → später im <strong>Rugby-Clubhaus</strong>
+          wiedergetroffen, dort ignoriert er sie eiskalt und schaut sie böse an → Polizei findet nach ihrem Tod den
+          echten Martin: <strong>kennt Annie gar nicht, lebt seit Langem in Neuseeland!</strong> <em>(Fairer Hinweis aus
+            dem Podcast: Für die Begegnung im Clubhaus gibt es keine Zeugen.)</em></li>
+        <li><span class="klick">KLICK 20</span> <strong>Auflösung Freitag-Anruf bei Cat:</strong> Es war <strong>ihre
+            Mutter</strong>! Denn wenige Tage zuvor hatte Annie ihren <strong>Bruder aus einer öffentlichen
+            Telefonzelle</strong> angerufen: fühlte sich verfolgt/bedroht und hatte Angst vor
+          <strong>Handy-Tracking</strong>.
+        </li>
+        <li><strong>Gegenbild aus Schottland (fair nennen!):</strong> WG-Mitbewohnerinnen & Freunde vor Ort sagten, sie
+          sei zuletzt <strong>einsam, pleite und depressiv</strong> gewesen, hatte ihren Job bei der Whisky Company
+          <strong>verloren</strong> (der Familie aus Stolz verschwiegen; Cat hatte sie am Freitag nur besucht) und
+          wirkte zunehmend traurig/„intensiv“.
+        </li>
+      </ul>
+      <div class="falle">
+        <span class="falle-lbl">Falsche Fährte — Stalker? (wörtlich)</span>
+        „Man denkt jetzt reflexartig: Klar, ein gefährlicher Stalker unter falscher Identität! Aber eine einzige Frage
+        sprengt diese Theorie: Warum sollte ein privater Stalker ein internationales Staatsgeheimnis auslösen?“
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. CIA FINALE + SCHLUSS -->
+  <section class="card">
+    <div class="card-bar knaller">
+      <span>KLICK 21–24 / 24 · FINALER KNALLER: CIA-VERWECHSLUNG & STAATSGEHEIMNIS</span>
+      <span>37:30 – 43:00</span>
+    </div>
+    <div class="card-body">
+      <ul class="notes">
+        <li><span class="klick">KLICK 21</span> <strong>Glasgow Prestwick Airport (2005):</strong> Dokumentierter
+          Zwischenstopp für geheime <strong>CIA-Gefangenentransporte</strong> (u. a. nach <strong>Guantanamo
+            Bay</strong>). Annies voller Name: <strong>Annie Kristina Börjesson</strong>.</li>
+        <li><span class="klick">KLICK 22</span> <strong>Gesichts- & Namensvergleich (Fadenkreuz rastet ein!):</strong>
+          Ältere, sehr regierungskritische US-Investigativjournalistin recherchierte über genau diese CIA-Flüge via
+          Prestwick – soll angeblich zur selben Zeit dort gewesen sein: <strong>Kristina Borjesson</strong>.
+          (Verwechslung auf dem Parkplatz?)</li>
+        <li><span class="klick">KLICK 23</span> <strong>Schwedisches Parlament & STAATSGEHEIMNIS:</strong> Klingt erst
+          mal weit hergeholt – <strong>aber:</strong> Als die BBC-Journalistin Akteneinsicht in den diplomatischen
+          Schriftverkehr der Behörden beantragt, lehnen die schwedischen Behörden ab: <strong>Staatsgeheimnis</strong>,
+          weil die Veröffentlichung die <strong>internationalen Beziehungen beeinträchtigen</strong> könnte.</li>
+      </ul>
+      <div class="drop">
+        <span class="drop-lbl"><span class="klick">KLICK 24</span> Zoom-Out über die ganze Wand · Schluss-Pointe
+          (wörtlich)</span>
+        „Einen direkten Beweis gibt es bis heute nicht – und offiziell gilt Annies Tod nach wie vor als Suizid. Aber
+        wenn man auf diese ganze Wand schaut – die blauen Flecken, die abgesäbelten Haare, die Süßwasser-Kieselalgen,
+        die verschwundenen Anrufe, die drei unüberwachten Minuten am CIA-Flughafen Prestwick und am Ende das echte
+        Staatsgeheimnis –, dann ist die CIA-Verwechslung für viele genau die Theorie, die einen einfach nicht mehr
+        loslässt.“
+      </div>
+      <div class="ask">
+        <span class="ask-lbl">Abschlussfrage an die Runde</span>
+        „Der Fall ist bis heute nicht aufgeklärt. Was denkt ihr nach allem, was ihr heute gesehen habt – Suizid, ein
+        Verbrechen im Umfeld oder tatsächlich eine fatale Verwechslung?“
+      </div>
+    </div>
+  </section>
+
+</body>
+
+</html>

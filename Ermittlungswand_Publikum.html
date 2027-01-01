@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ermittlungswand — Der Fall Annie Kristina Börjesson</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --room-bg: #27222A;
+    --cork-base: #C99D70;
+    --paper: #FAF7F0;
+    --note-yellow: #F9E56B;
+    --note-violet: #B8A3D6;
+    --ink: #1B1C1E;
+    --red: #C1272D;
+    --red-bright: #E0353B;
+    --font-sans: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    --font-mono: 'SF Mono', 'Menlo', 'Courier New', monospace;
+    --font-hand: 'Bradley Hand', 'Marker Felt', 'Comic Sans MS', cursive;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--room-bg);
+    font-family: var(--font-sans);
+    color: var(--ink);
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* =========================================================
+     PREZI VIEWPORT & WOODEN-FRAMED CORKBOARD
+  ========================================================= */
+  #viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #37303C 0%, #1F1A22 100%);
+  }
+
+  #board-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2800px;
+    height: 1760px;
+    transform-origin: 0 0;
+    transition: transform 950ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+
+    /* Real Wooden Frame */
+    padding: 46px;
+    background: linear-gradient(135deg, #7D5233 0%, #5A3720 45%, #4A2C18 100%);
+    border-radius: 6px;
+    box-shadow:
+      0 40px 110px rgba(0, 0, 0, 0.72),
+      inset 0 2px 4px rgba(255, 220, 180, 0.25),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  #cork-surface {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--cork-base);
+    background-image:
+      radial-gradient(rgba(92, 57, 33, 0.16) 1.2px, transparent 1.2px),
+      radial-gradient(rgba(255, 238, 210, 0.18) 1px, transparent 1px),
+      linear-gradient(125deg, rgba(255, 240, 215, 0.18) 0%, rgba(120, 75, 40, 0.12) 52%, rgba(80, 45, 20, 0.22) 100%);
+    background-size: 18px 18px, 29px 29px, 100% 100%;
+    background-position: 0 0, 9px 11px, 0 0;
+    box-shadow: inset 0 0 42px rgba(46, 25, 10, 0.55);
+  }
+
+  #cork-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(112deg, rgba(255, 248, 230, 0.13) 0%, rgba(255, 248, 230, 0.0) 42%, rgba(20, 10, 5, 0.12) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Red yarn removed for clean readability */
+
+  /* =========================================================
+     PINNED BOARD ITEMS (PHOTOS, MAPS, STICKIES, DOCS)
+  ========================================================= */
+  .item {
+    position: absolute;
+    z-index: 10;
+    cursor: pointer;
+    transition: opacity 650ms ease, filter 650ms ease;
+  }
+
+  .item.dimmed {
+    opacity: 0.38;
+    filter: brightness(0.82);
+  }
+
+  .item:hover { z-index: 25; }
+
+  .polaroid {
+    background: #FFFFFF;
+    padding: 12px 12px 26px 12px;
+    box-shadow: 0 10px 24px rgba(32, 16, 6, 0.38);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    position: relative;
+  }
+
+  .doc-paper {
+    background: var(--paper);
+    padding: 16px 18px;
+    box-shadow: 0 10px 24px rgba(32, 16, 6, 0.36);
+    border: 1px solid #D8CEBC;
+    position: relative;
+  }
+
+  .sticky {
+    background: var(--note-yellow);
+    padding: 14px 16px;
+    box-shadow: 0 8px 18px rgba(32, 16, 6, 0.34);
+    font-family: var(--font-hand);
+    color: #262115;
+    line-height: 1.32;
+    position: relative;
+  }
+
+  .sticky.violet {
+    background: var(--note-violet);
+    color: #1F182B;
+  }
+
+  /* Invisible anchor point for red yarn connections (no visible pins) */
+  .tack {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stamp {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 3px solid var(--red);
+    color: var(--red);
+    padding: 4px 10px;
+    font-size: 13px;
+    background: rgba(250, 247, 240, 0.92);
+  }
+
+  /* Sealed Mystery Folder Cover (visible on Overview before twist is unlocked!) */
+  .sealed-cover {
+    position: absolute;
+    inset: 16px 8px 16px 8px;
+    background: linear-gradient(145deg, #DFCFAF 0%, #CDB892 100%);
+    border: 1.5px solid #A8926C;
+    box-shadow: 0 10px 24px rgba(32, 16, 6, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    font-family: var(--font-mono);
+    color: #3E3324;
+    z-index: 4;
+    transition: opacity 420ms ease, transform 420ms ease;
+    pointer-events: none;
+  }
+  .sealed-cover.opened {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  .sealed-stamp {
+    border: 2.5px solid var(--red);
+    color: var(--red);
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    font-size: 13px;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+    transform: rotate(-3deg);
+  }
+
+  /* Corkboard Top Title — pure bold black text directly on cork, no bar */
+  .board-title-strip {
+    position: absolute;
+    top: 26px;
+    left: 95px;
+    right: 95px;
+    display: flex;
+    align-items: center;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  /* Progressive Reveals & Cinema Effects */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.shown {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Rubber Stamp Slam + Paper Impact Shake */
+  .reveal.slam {
+    opacity: 0;
+    transform: scale(2.4) rotate(-20deg);
+    transition: opacity 150ms ease-out, transform 300ms cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+
+  .reveal.slam.shown {
+    opacity: 1;
+    transform: scale(1) rotate(-7deg);
+    box-shadow: 0 0 22px rgba(193, 39, 45, 0.38);
+  }
+
+  @keyframes paperShake {
+    0%, 100% { transform: rotate(-0.8deg) translate(0, 0); }
+    25% { transform: rotate(-0.8deg) translate(-4px, 3px); }
+    50% { transform: rotate(-0.8deg) translate(4px, -2px); }
+    75% { transform: rotate(-0.8deg) translate(-2px, 2px); }
+  }
+  .shake-hit {
+    animation: paperShake 280ms ease-out 140ms;
+  }
+
+  /* Blinking REC dot on CCTV */
+  @keyframes recBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.15; }
+  }
+  .rec-blink {
+    display: inline-block;
+    animation: recBlink 1.1s infinite;
+  }
+
+  /* Pulsing Alarm Glow on Blind Spot */
+  @keyframes alarmPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(224, 53, 59, 0.55); border-color: #E0353B; }
+    50% { box-shadow: 0 0 28px 6px rgba(224, 53, 59, 0.45); border-color: #FF7B7F; }
+  }
+  .blindspot-pulse.shown {
+    animation: alarmPulse 2s ease-in-out infinite;
+  }
+
+  /* Forensic Focus-Pull (unscharf -> scharf NACH dem Übergang) */
+  .focus-pull {
+    filter: blur(12px) contrast(1.35) brightness(0.78);
+    transition: filter 1150ms cubic-bezier(0.22, 1, 0.36, 1) 450ms,
+                transform 4.5s cubic-bezier(0.16, 1, 0.3, 1) 450ms;
+  }
+  .focus-pull.after-zoom {
+    transition: filter 1200ms cubic-bezier(0.22, 1, 0.36, 1) 1000ms,
+                transform 4.5s cubic-bezier(0.16, 1, 0.3, 1) 1000ms;
+  }
+  .shown .focus-pull,
+  .item.active-focus .focus-pull {
+    filter: blur(0px) contrast(1.02) brightness(1);
+  }
+
+  /* Slow dramatic face zoom on 15:23 shocked CCTV still */
+  .shock-zoom {
+    transform: scale(1);
+  }
+  .shown .shock-zoom {
+    transform: scale(1.13);
+  }
+
+  /* Subtle CCTV scanlines */
+  .cctv-scan {
+    position: relative;
+    overflow: hidden;
+  }
+  .cctv-scan::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.18) 0px,
+      rgba(0, 0, 0, 0.18) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  /* Animated SVG Route Draw on Scotland Map */
+  .map-route {
+    stroke-dasharray: 520;
+    stroke-dashoffset: 520;
+    transition: stroke-dashoffset 1500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .map-route.drawn {
+    stroke-dashoffset: 0;
+  }
+
+  /* Animated Red Highlighter Underline Sweep */
+  .hl-sweep {
+    background-image: linear-gradient(120deg, rgba(193, 39, 45, 0.24) 0%, rgba(193, 39, 45, 0.24) 100%);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    border-bottom: 2.5px solid var(--red);
+    padding: 0 3px;
+    transition: background-size 850ms cubic-bezier(0.22, 1, 0.36, 1) 260ms;
+  }
+  .shown .hl-sweep {
+    background-size: 100% 100%;
+  }
+
+  /* Target Reticle Lock-In Animation (CIA) */
+  @keyframes reticlePulse {
+    0%, 100% { opacity: 0.9; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(1.04); }
+  }
+  .reticle-svg {
+    transform: scale(1.55) rotate(28deg);
+    opacity: 0;
+    transition: transform 650ms cubic-bezier(0.18, 0.89, 0.32, 1.15) 180ms, opacity 400ms ease 180ms;
+  }
+  .shown .reticle-svg {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+    animation: reticlePulse 2.6s ease-in-out 900ms infinite;
+  }
+
+  /* Dramatic Crime-Scene Mood Shift on Prestwick Beach when Klick 09 reveals her death! */
+  .beach-photo {
+    transition: filter 1100ms ease, transform 4.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .beach-crime .beach-photo {
+    filter: saturate(0.25) contrast(1.18) brightness(0.74);
+    transform: scale(1.08);
+  }
+  .crime-tape {
+    position: absolute;
+    left: -12px;
+    right: -12px;
+    bottom: 22px;
+    background: rgba(193, 39, 45, 0.94);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-align: center;
+    padding: 7px 0;
+    transform: rotate(-2.5deg) scale(1.5);
+    opacity: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    transition: opacity 240ms ease 220ms, transform 340ms cubic-bezier(0.18, 0.89, 0.32, 1.25) 220ms;
+    pointer-events: none;
+  }
+  .beach-crime .crime-tape {
+    opacity: 1;
+    transform: rotate(-2.5deg) scale(1);
+  }
+
+  /* Ticket passenger name: blurred on fl-2, vanishes completely when NOT BOARDED stamp hits! */
+  .ticket-name-blur {
+    filter: blur(4.5px);
+    opacity: 0.72;
+    transition: opacity 380ms ease, filter 380ms ease;
+  }
+  .ticket-name-blur.vanish {
+    opacity: 0;
+    filter: blur(9px);
+  }
+  .ticket-status-reveal {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--red);
+    opacity: 0;
+    transition: opacity 380ms ease 180ms;
+  }
+  .ticket-status-reveal.shown-status {
+    opacity: 1;
+  }
+
+  /* Live Censor Redaction Swipe */
+  .redact {
+    display: inline-block;
+    background: #17181A;
+    height: 11px;
+    vertical-align: middle;
+    margin: 0 2px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1) 350ms;
+  }
+  .shown .redact {
+    transform: scaleX(1);
+  }
+
+  /* Animated Red X Draw over Fake Martin */
+  .martin-x path {
+    stroke-dasharray: 120;
+    stroke-dashoffset: 120;
+    transition: stroke-dashoffset 650ms ease 280ms;
+  }
+  .shown .martin-x path {
+    stroke-dashoffset: 0;
+  }
+
+  /* =========================================================
+     MINIMAL FLOATING HUD
+  ========================================================= */
+  #hud {
+    position: fixed;
+    bottom: 18px;
+    left: 22px;
+    right: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .hud-pill {
+    pointer-events: auto;
+    background: rgba(24, 20, 26, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #C7C2CA;
+  }
+
+  .hud-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #FFF;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .hud-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .hud-btn.active { background: var(--red); border-color: var(--red-bright); }
+
+  #discussion-strip {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    width: min(1040px, 92vw);
+    background: rgba(24, 20, 26, 0.94);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid var(--red-bright);
+    color: #F4F1EC;
+    padding: 16px 22px;
+    z-index: 95;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 450ms ease, transform 450ms ease;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+  }
+
+  #discussion-strip.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+
+  /* =========================================================
+     NAVIGATION CONTROLS (ZURÜCK / WEITER)
+  ========================================================= */
+  #nav-controls {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    background: rgba(24, 20, 26, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0.72;
+    transition: opacity 220ms ease;
+  }
+
+  #nav-controls:hover,
+  #nav-controls:focus-within {
+    opacity: 1;
+  }
+
+  .nav-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #FAF7F0;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 180ms ease, border-color 180ms ease, transform 120ms ease, opacity 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .nav-btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .nav-btn.primary {
+    background: var(--red);
+    border-color: var(--red-bright);
+    color: #FFFFFF;
+  }
+
+  .nav-btn.primary:hover:not(:disabled) {
+    background: var(--red-bright);
+    border-color: #FF5B60;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 600px) {
+    #nav-controls {
+      bottom: 14px;
+      padding: 6px 8px;
+      gap: 8px;
+      opacity: 0.92;
+    }
+    .nav-btn {
+      font-size: 14px;
+      padding: 9px 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+  <div id="board-world">
+    <div id="cork-surface">
+
+      <!-- Clean corkboard without yarn lines -->
+
+      <!-- TOP TITLE ON THE CORKBOARD (NO BAR, PURE BLACK TEXT) -->
+      <div class="board-title-strip">
+        <span style="font-size: 52px; font-weight: 800; letter-spacing: 0.02em; color: #16181B;">DER FALL ANNIE KRISTINA BÖRJESSON</span>
+      </div>
+
+      <!-- =========================================================
+           1. TOP-LEFT: ANNIE COVER PHOTO + PROFILE + STICKY "?"
+      ========================================================= -->
+      <div class="item" id="cl-annie" style="left: 95px; top: 128px; width: 660px; height: 475px;">
+        <div class="polaroid" style="position: absolute; left: 0; top: 14px; width: 320px; transform: rotate(-2.2deg);">
+          <div class="tack" id="t-annie"></div>
+          <img src="assets/boerjesson_cover.webp" alt="Annie Kristina Börjesson" style="width: 100%; height: 332px; object-fit: cover; object-position: center top; display: block;">
+          <div style="font-family: var(--font-mono); font-size: 10.5px; text-align: center; margin-top: 8px; color: #444;">
+            ANNIE KRISTINA BÖRJESSON (30)
+          </div>
+        </div>
+
+        <div class="doc-paper" style="position: absolute; left: 338px; top: 44px; width: 315px; transform: rotate(1.4deg);">
+          <div class="tack"></div>
+          <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700; letter-spacing: 0.1em;">FALLAKTE #AY-05-1204</div>
+          <div style="font-size: 23px; font-weight: 700; margin: 4px 0 10px 0;">Annie Kristina Börjesson</div>
+          <div style="font-family: var(--font-mono); font-size: 11.5px; line-height: 1.65; color: #333;">
+            • 30 Jahre · Schweden → Edinburgh<br>
+            • 5–6 Sprachen · eigene Band<br>
+            • 4er-WG · <em>Whisky Company</em><br>
+            • <strong>Langes blondes Haar</strong><br>
+            • Pläne: IKEA mit Maria & <strong>Friseur</strong>
+          </div>
+        </div>
+
+        <div class="sticky" style="position: absolute; left: 292px; top: 300px; width: 92px; height: 92px; padding: 14px; transform: rotate(6deg); display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: 700; color: var(--red);">
+          ?
+        </div>
+      </div>
+
+      <!-- =========================================================
+           2. TOP-CENTER-LEFT: PRESTWICK BEACH PHOTO (SCHOCK-UMSCHWUNG BEI KLICK 09!)
+      ========================================================= -->
+      <div class="item" id="cl-beach" style="left: 785px; top: 132px; width: 590px; height: 395px;">
+        <div id="beach-polaroid" class="polaroid" style="position: absolute; left: 0; top: 14px; width: 470px; transform: rotate(1.2deg);">
+          <div class="tack" id="t-beach"></div>
+          <div style="position: relative; overflow: hidden; height: 262px;">
+            <img src="assets/prestwick_beach.jpg" alt="Prestwick Beach" class="beach-photo" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            <div class="crime-tape">LEICHENFUND · 04. DEZEMBER 2005</div>
+          </div>
+          <div style="font-family: var(--font-mono); font-size: 11px; margin-top: 9px; display: flex; justify-content: space-between; color: #444;">
+            <span><strong>04. DEZ. 2005</strong> · PRESTWICK BEACH</span>
+            <span>EBBE</span>
+          </div>
+        </div>
+
+        <div class="sticky reveal" data-step="be-1" style="position: absolute; right: 0; top: 176px; width: 185px; border: 2px solid var(--red); transform: rotate(-4deg); font-size: 16.5px;">
+          <div class="tack"></div>
+          <strong style="color: var(--red); font-size: 18px;">ANNIE TOT AUFGEFUNDEN</strong><br>
+          Mit dem Gesicht im Sand.<br>
+          Jacke, Tasche & Pass am Ufer.
+        </div>
+      </div>
+
+      <!-- =========================================================
+           3. MID-LEFT: SCOTLAND MAP WITH RED CIRCLES & X'S
+      ========================================================= -->
+      <div class="item" id="cl-map" style="left: 95px; top: 575px; width: 690px; height: 475px;">
+        <div class="doc-paper" style="padding: 12px; width: 670px; transform: rotate(-1.1deg);">
+          <div class="tack" id="t-map"></div>
+          <svg viewBox="0 0 650 420" width="100%" height="412">
+            <!-- Sea Background -->
+            <rect x="0" y="0" width="650" height="420" fill="#A4C8DC"/>
+
+            <!-- Kintyre Peninsula (far left) -->
+            <path d="M 0,0 L 54,0 L 46,68 L 58,125 L 42,195 L 50,248 L 30,275 L 0,262 Z"
+                  fill="#C4D8BE" stroke="#85A282" stroke-width="1.2"/>
+
+            <!-- Main Central & SW Scotland Landmass (detailed coastline) -->
+            <path d="M 650,0 L 650,420 L 178,420 L 188,386 L 198,354 L 212,322 L 222,292 L 218,266 L 212,242 L 198,216 L 194,192 L 210,172 L 228,156 L 244,142 L 236,126 L 214,120 L 190,114 L 178,94 L 184,72 L 204,54 L 222,36 L 246,18 L 264,0 Z"
+                  fill="#C5D8BF" stroke="#7F9D7C" stroke-width="1.5"/>
+
+            <!-- Subtle Topographic Highland / Uplands Contours -->
+            <path d="M 270,35 Q 340,22 415,48 Q 470,68 515,40" fill="none" stroke="#9BB697" stroke-width="1" opacity="0.65"/>
+            <path d="M 335,285 Q 420,255 510,295 Q 585,328 635,305" fill="none" stroke="#9BB697" stroke-width="1" opacity="0.65"/>
+            <path d="M 360,330 Q 450,300 545,342 Q 605,365 645,350" fill="none" stroke="#9BB697" stroke-width="1" opacity="0.5"/>
+
+            <!-- Firth of Forth (East Estuary) -->
+            <path d="M 650,98 L 575,112 L 516,125 L 478,122 L 456,112 L 488,104 L 548,88 L 615,74 L 650,64 Z"
+                  fill="#A4C8DC" stroke="#7CA4B9" stroke-width="1.2"/>
+
+            <!-- River Clyde winding inland to Glasgow -->
+            <path d="M 238,140 Q 275,152 310,165 Q 332,172 355,186 Q 382,202 412,226"
+                  fill="none" stroke="#7CA9C2" stroke-width="3.2" stroke-linecap="round"/>
+
+            <!-- Isle of Arran (with central ridge) -->
+            <path d="M 96,192 C 110,188 126,214 124,248 C 122,280 104,296 88,284 C 74,272 78,204 96,192 Z"
+                  fill="#C4D8BE" stroke="#7F9D7C" stroke-width="1.3"/>
+            <path d="M 96,212 Q 108,236 100,266" fill="none" stroke="#9BB697" stroke-width="1"/>
+
+            <!-- Isle of Bute -->
+            <path d="M 152,138 C 162,136 168,158 164,178 C 160,188 148,184 146,166 C 144,150 146,140 152,138 Z"
+                  fill="#C4D8BE" stroke="#7F9D7C" stroke-width="1.1"/>
+
+            <!-- Subtle Cartographic Lat/Lon Grid -->
+            <g stroke="rgba(22,24,27,0.08)" stroke-width="0.9">
+              <line x1="0" y1="84" x2="650" y2="84"/><line x1="0" y1="168" x2="650" y2="168"/>
+              <line x1="0" y1="252" x2="650" y2="252"/><line x1="0" y1="336" x2="650" y2="336"/>
+              <line x1="130" y1="0" x2="130" y2="420"/><line x1="260" y1="0" x2="260" y2="420"/>
+              <line x1="390" y1="0" x2="390" y2="420"/><line x1="520" y1="0" x2="520" y2="420"/>
+            </g>
+
+            <!-- Faint Highway / Rail Corridors (M8, A77, M74) -->
+            <g stroke="rgba(90,104,88,0.45)" stroke-width="1.4" fill="none">
+              <path d="M 526,136 Q 435,148 332,172"/>
+              <path d="M 332,172 Q 305,212 276,246 L 236,288 L 210,360"/>
+              <path d="M 332,172 Q 385,235 450,310 L 520,415"/>
+              <path d="M 332,172 Q 368,125 415,82 L 485,32"/>
+            </g>
+
+            <!-- Water & Island Labels -->
+            <text x="16" y="385" font-family="Menlo, monospace" font-size="10.5" fill="#5B7E93" letter-spacing="2.2">FIRTH OF CLYDE</text>
+            <text x="536" y="96" font-family="Menlo, monospace" font-size="9" fill="#5B7E93" letter-spacing="1.4">FIRTH OF FORTH</text>
+            <text x="82" y="185" font-family="Menlo, monospace" font-size="8.5" fill="#5C745A">ARRAN</text>
+
+            <!-- Context Towns (muted grey like real printed map) -->
+            <g font-family="Helvetica Neue, sans-serif" font-size="9" fill="#5D6F5B">
+              <circle cx="418" cy="84" r="2.2" fill="#5D6F5B"/><text x="424" y="87">Stirling</text>
+              <circle cx="282" cy="222" r="2.2" fill="#5D6F5B"/><text x="288" y="225">Kilmarnock</text>
+              <circle cx="236" cy="296" r="2.2" fill="#5D6F5B"/><text x="242" y="300">Ayr</text>
+              <circle cx="242" cy="144" r="2" fill="#5D6F5B"/><text x="192" y="148">Greenock</text>
+            </g>
+
+            <!-- Animated Crimson Investigation Route -->
+            <path id="scotland-route" class="map-route" d="M 526,136 Q 422,146 332,172 Q 280,212 246,258 L 214,272"
+                  fill="none" stroke="#C1272D" stroke-width="3.6" stroke-linecap="round"/>
+
+            <!-- Route Distance & Transport Tags -->
+            <text x="434" y="139" font-family="Menlo, monospace" font-size="8.5" font-weight="700" fill="#A61E24">~75 km · Zug</text>
+            <text x="296" y="205" font-family="Menlo, monospace" font-size="8.5" font-weight="700" fill="#A61E24">~50 km</text>
+
+            <!-- Hand-drawn Red Circles & X -->
+            <ellipse cx="526" cy="136" rx="20" ry="14" fill="none" stroke="#C1272D" stroke-width="2.8" transform="rotate(-10 526 136)"/>
+            <ellipse cx="332" cy="172" rx="19" ry="14" fill="none" stroke="#C1272D" stroke-width="2.8" transform="rotate(8 332 172)"/>
+            <ellipse cx="246" cy="258" rx="20" ry="15" fill="none" stroke="#C1272D" stroke-width="3"/>
+            <path d="M 203,261 L 225,283 M 225,261 L 203,283" stroke="#C1272D" stroke-width="3.8" stroke-linecap="round"/>
+
+            <!-- 4 Crisp Station Callouts -->
+            <rect x="466" y="156" width="142" height="36" fill="#FAF7F0" stroke="#333" stroke-width="1"/>
+            <text x="474" y="171" font-family="Helvetica Neue, sans-serif" font-size="11.5" font-weight="700">1. EDINBURGH</text>
+            <text x="474" y="185" font-family="Menlo, monospace" font-size="9" fill="#555">Fr. 02.12. · bei Cat</text>
+
+            <rect x="242" y="110" width="166" height="36" fill="#FAF7F0" stroke="#333" stroke-width="1"/>
+            <text x="250" y="125" font-family="Helvetica Neue, sans-serif" font-size="11.5" font-weight="700">2. GLASGOW CENTRAL</text>
+            <text x="250" y="139" font-family="Menlo, monospace" font-size="9" fill="#C1272D">Sa. 14:17 · Automat</text>
+
+            <rect x="274" y="242" width="176" height="38" fill="#FAF7F0" stroke="#C1272D" stroke-width="1.4"/>
+            <text x="282" y="258" font-family="Helvetica Neue, sans-serif" font-size="11.5" font-weight="700">3. PRESTWICK AIRPORT</text>
+            <text x="282" y="272" font-family="Menlo, monospace" font-size="9" fill="#C1272D">Sa. 15:14 · CCTV</text>
+
+            <rect x="26" y="314" width="212" height="40" fill="#F9E56B" stroke="#C1272D" stroke-width="1.5"/>
+            <text x="36" y="331" font-family="Helvetica Neue, sans-serif" font-size="12" font-weight="700" fill="#C1272D">4. PRESTWICK BEACH (X)</text>
+            <text x="36" y="346" font-family="Menlo, monospace" font-size="9.5" fill="#1B1C1E">So. 04.12. · ~30 Min. zu Fuß</text>
+
+            <!-- Map Title Legend & Scale Bar (bottom right) -->
+            <rect x="448" y="352" width="186" height="54" fill="rgba(250,247,240,0.9)" stroke="#7F9D7C" stroke-width="1"/>
+            <text x="458" y="368" font-family="Menlo, monospace" font-size="8.5" font-weight="700" fill="#1B1C1E">SCHOTTLAND · 02.–04.12.05</text>
+            <line x1="458" y1="386" x2="548" y2="386" stroke="#1B1C1E" stroke-width="1.5"/>
+            <line x1="458" y1="382" x2="458" y2="390" stroke="#1B1C1E" stroke-width="1.5"/>
+            <line x1="503" y1="383" x2="503" y2="389" stroke="#1B1C1E" stroke-width="1.2"/>
+            <line x1="548" y1="382" x2="548" y2="390" stroke="#1B1C1E" stroke-width="1.5"/>
+            <text x="456" y="399" font-family="Menlo, monospace" font-size="8" fill="#555">0</text>
+            <text x="496" y="399" font-family="Menlo, monospace" font-size="8" fill="#555">25</text>
+            <text x="536" y="399" font-family="Menlo, monospace" font-size="8" fill="#555">50 km</text>
+            <!-- Compass Rose -->
+            <g transform="translate(608, 384)">
+              <line x1="0" y1="-15" x2="0" y2="11" stroke="#1B1C1E" stroke-width="1.2"/>
+              <polygon points="0,-17 -4,-8 4,-8" fill="#C1272D"/>
+              <text x="0" y="-19" text-anchor="middle" font-family="Menlo, monospace" font-size="8" font-weight="700" fill="#1B1C1E">N</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           4. CENTER: ATM RECEIPT + RYANAIR TICKET (NOT BOARDED)
+      ========================================================= -->
+      <div class="item" id="cl-flight" style="left: 845px; top: 530px; width: 730px; height: 425px;">
+        <div class="doc-paper reveal" data-step="fl-1" style="position: absolute; left: 0; top: 36px; width: 245px; font-family: var(--font-mono); font-size: 10.5px; line-height: 1.5; transform: rotate(-2deg);">
+          <div class="tack"></div>
+          <div style="text-align: center; font-weight: 700; border-bottom: 1px dashed #888; padding-bottom: 6px; margin-bottom: 8px;">
+            GELDAUTOMAT · SCHOTTLAND<br><span style="font-size: 8.5px; font-weight: 400;">GLASGOW CENTRAL · 14:17 UHR</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;"><span>100 £</span><strong style="color:var(--red);">ABGELEHNT</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>50 £</span><strong style="color:var(--red);">ABGELEHNT</strong></div>
+          <div style="text-align: center; font-weight: 700; color: var(--red); border-top: 1px solid #222; border-bottom: 1px solid #222; padding: 4px 0; margin-top: 8px;">
+            KEINE DECKUNG · ABGELEHNT
+          </div>
+        </div>
+
+        <div class="doc-paper reveal" data-step="fl-2" style="position: absolute; left: 232px; top: 14px; width: 498px; padding: 0; transform: rotate(1deg);">
+          <div class="tack" id="t-flight" style="top: 12px;"></div>
+          <div style="background: #073590; color: #FFF; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #F1C933;">
+            <span style="font-weight: 800; font-size: 20px; color: #F1C933; letter-spacing: 0.08em;">RYANAIR</span>
+            <span style="font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em;">FLUGDOKUMENT · 03. DEZ. 2005</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 122px;">
+            <div style="padding: 16px 18px; font-family: var(--font-mono); position: relative; border-right: 1.5px dashed #BDB5A5;">
+              <div class="stamp reveal slam" data-step="fl-3" style="position: absolute; right: 12px; top: 16px; font-size: 14px; z-index: 4;">NICHT AN BORD</div>
+              <div style="font-size: 8.5px; color: #666; letter-spacing: 0.06em;">PASSAGIER</div>
+              <div style="position: relative; height: 22px; margin-top: 2px;">
+                <div id="ticket-pax-name" class="ticket-name-blur" style="font-size: 15px; font-weight: 700;">BÖRJESSON / ANNIE KRISTINA</div>
+                <div id="ticket-pax-status" class="ticket-status-reveal">KEIN CHECK-IN · BUCHUNG UNKLAR</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; margin: 11px 0 12px 0;">
+                <div>
+                  <div style="font-family: var(--font-sans); font-size: 31px; font-weight: 800; color: #073590; line-height: 1;">PIK</div>
+                  <div style="font-size: 8px; color: #555;">GLASGOW PRESTWICK</div>
+                </div>
+                <div style="font-size: 20px; color: #073590;">→</div>
+                <div>
+                  <div style="font-family: var(--font-sans); font-size: 31px; font-weight: 800; color: #073590; line-height: 1;">GSE</div>
+                  <div style="font-size: 8px; color: #555;">GÖTEBORG CITY</div>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid #DFD9CC; padding-top: 8px; font-size: 9px;">
+                <div><span style="color:#666; display:block; font-size:7.5px;">DATUM</span><strong>03.12.2005</strong></div>
+                <div><span style="color:#666; display:block; font-size:7.5px;">GEPÄCK</span><strong>HANDGEPÄCK</strong></div>
+                <div><span style="color:#666; display:block; font-size:7.5px;">SITZPLATZ</span><strong>FREIE WAHL</strong></div>
+              </div>
+            </div>
+
+            <!-- Detailed Tear-off Stub with Barcode -->
+            <div style="padding: 14px 12px; background: #F5F1E8; font-family: var(--font-mono); display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div style="font-size: 7.5px; color: #666;">STRECKE</div>
+                <div style="font-size: 12px; font-weight: 700; color: #073590;">PIK → GSE</div>
+                <div style="font-size: 7.5px; color: #666; margin-top: 8px;">DATUM</div>
+                <div style="font-size: 10.5px; font-weight: 700;">03.12.05</div>
+                <div style="font-size: 7.5px; color: #666; margin-top: 8px;">REF</div>
+                <div style="font-size: 9.5px; font-weight: 700;">FR-PIK05</div>
+              </div>
+              <svg viewBox="0 0 96 28" width="100%" height="26" style="margin-top: 10px;">
+                <g fill="#16181B">
+                  <rect x="0" y="0" width="2" height="28"/><rect x="4" y="0" width="1" height="28"/>
+                  <rect x="7" y="0" width="3" height="28"/><rect x="12" y="0" width="1.5" height="28"/>
+                  <rect x="16" y="0" width="2.5" height="28"/><rect x="21" y="0" width="1" height="28"/>
+                  <rect x="24" y="0" width="3" height="28"/><rect x="29" y="0" width="1.5" height="28"/>
+                  <rect x="33" y="0" width="2" height="28"/><rect x="37" y="0" width="1" height="28"/>
+                  <rect x="40" y="0" width="3.5" height="28"/><rect x="46" y="0" width="1.5" height="28"/>
+                  <rect x="50" y="0" width="2" height="28"/><rect x="54" y="0" width="1" height="28"/>
+                  <rect x="58" y="0" width="3" height="28"/><rect x="63" y="0" width="2" height="28"/>
+                  <rect x="67" y="0" width="1" height="28"/><rect x="71" y="0" width="3" height="28"/>
+                  <rect x="76" y="0" width="1.5" height="28"/><rect x="80" y="0" width="2.5" height="28"/>
+                  <rect x="85" y="0" width="1" height="28"/><rect x="88" y="0" width="3" height="28"/>
+                  <rect x="93" y="0" width="2" height="28"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky reveal" data-step="fl-3" style="position: absolute; left: 315px; top: 256px; width: 380px; transform: rotate(-1.5deg); font-size: 18px;">
+          <div class="tack"></div>
+          <strong style="color: var(--red);">Der Flieger landet in Schweden — ohne Annie!</strong>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           5. TOP-RIGHT-CENTER: CCTV 15:14 + 3-MIN BLIND SPOT + 15:23 SCHOCK (ECHTE FOTOS!)
+      ========================================================= -->
+      <div class="item" id="cl-cctv" style="left: 1410px; top: 126px; width: 705px; height: 455px;">
+        <div class="doc-paper" style="position: absolute; left: 0; top: 18px; width: 695px; background: #181B20; color: #F2EFE9; border: 1.5px solid #3A3F47; padding: 16px 18px; transform: rotate(-0.8deg);">
+          <div class="tack" id="t-cctv"></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 10.5px; color: #7CC494; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 8px; margin-bottom: 14px;">
+            <span><span class="rec-blink" style="color: #E0353B;">● REC</span> · CCTV · FLUGHAFEN GLASGOW PRESTWICK · 03.12.2005</span>
+            <span style="color: #9BA1AA;">8 MINUTEN</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 165px 1fr; gap: 14px; align-items: stretch;">
+            <!-- Beat 1: 15:14 Real CCTV Still (Relaxed — Pixelation Enhance) -->
+            <div class="reveal" data-step="cc-1" style="background: #101216; border: 1px solid rgba(255,255,255,0.14); padding: 8px;">
+              <div style="font-family: var(--font-mono); font-size: 10px; color: #7CC494; margin-bottom: 6px;">15:14 UHR · TUNNEL</div>
+              <div class="cctv-scan" style="height: 225px; position: relative;">
+                <img id="cctv-img-1" src="assets/cctv_1514_clean.png" alt="CCTV 15:14 Uhr entspannt" style="width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block;">
+                <canvas id="cctv-cvs-1" width="230" height="225" style="position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; transition: opacity 280ms ease;"></canvas>
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 10.5px; color: #D5D9DF; margin-top: 8px; line-height: 1.4;">
+                <strong>Entspannt</strong> · Zigarette, rotes Shirt.<br>~5 Min. im Terminal (kein Check-in).
+              </div>
+            </div>
+
+            <!-- Beat 2: 3 Min Blind Spot -->
+            <div class="reveal blindspot-pulse" data-step="cc-2" style="background: rgba(224,53,59,0.18); border: 2px solid var(--red-bright); padding: 12px 10px; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 10px;">
+              <div style="font-family: var(--font-mono); font-size: 10px; color: #FF9C9F; font-weight: 700;">✕ KEINE KAMERA</div>
+              <div style="font-family: var(--font-mono); font-size: 28px; font-weight: 800; color: #FFF; line-height: 1;">~3 Min.</div>
+              <div style="font-size: 13px; font-weight: 700; color: #FFD6D7;">Kurzzeit-<br>parkplatz</div>
+              <div style="font-family: var(--font-mono); font-size: 10px; color: #FF9C9F; border-top: 1px dashed rgba(255,156,159,0.45); padding-top: 8px;">BLINDER FLECK</div>
+            </div>
+
+            <!-- Beat 3: ~15:23 Real CCTV Still (Shocked / Wide Eyes — Pixelation Enhance) -->
+            <div class="reveal" data-step="cc-3" style="background: #101216; border: 1.5px solid #E2A94B; padding: 8px;">
+              <div style="font-family: var(--font-mono); font-size: 10px; color: #F2D08B; margin-bottom: 6px;">~15:23 UHR · RÜCKKEHR</div>
+              <div class="cctv-scan" style="height: 225px; position: relative;">
+                <img id="cctv-img-2" src="assets/SCR-20261230-qwdk.png" alt="CCTV 15:23 Uhr geschockt" class="shock-zoom" style="width: 100%; height: 100%; object-fit: cover; object-position: center 12%; display: block;">
+                <canvas id="cctv-cvs-2" width="230" height="225" class="shock-zoom" style="position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; transition: opacity 280ms ease, transform 4.5s cubic-bezier(0.16, 1, 0.3, 1);"></canvas>
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 10.5px; color: #F2D08B; margin-top: 8px; line-height: 1.4;">
+                <strong>Aufgerissene Augen, geschockt</strong> → verlässt Flughafen für immer.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Note for 16:05 & Witness -->
+        <div class="sticky reveal" data-step="cc-3" style="position: absolute; right: 16px; bottom: -26px; width: 310px; transform: rotate(1.5deg); font-size: 15.5px;">
+          <strong>16:05 Station Road</strong> (unscharf) · Zeugin (400 m) widerspricht Polizei!
+        </div>
+      </div>
+
+      <!-- =========================================================
+           6. BOTTOM-CENTER: POLICE CASE CLOSED + DARUNTER "JOURNALISTEN FINDEN HERAUS:"
+      ========================================================= -->
+      <div class="item" id="cl-police" style="left: 1035px; top: 995px; width: 745px; height: 565px;">
+        <div id="police-paper" class="doc-paper" style="position: relative; width: 520px; margin: 12px auto 0 auto; font-family: var(--font-mono); transform: rotate(-0.7deg);">
+          <div class="tack" id="t-police"></div>
+          <div class="stamp reveal slam" data-step="po-1" style="position: absolute; right: 14px; top: 76px; font-size: 14px; border-width: 3.5px;">
+            AKTE GESCHLOSSEN · SUIZID
+          </div>
+          <div style="border-bottom: 2px solid #1B1C1E; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between;">
+            <strong style="font-family: var(--font-sans); font-size: 15.5px;">POLIZEIBERICHT SCHOTTLAND</strong>
+            <span style="font-size: 10px;">05. DEZ. 2005</span>
+          </div>
+          <div style="font-size: 11.5px; line-height: 1.65;">
+            <strong>VERSTORBENE:</strong> Annie Kristina Börjesson<br>
+            <strong>BEFUND:</strong> Schaum in Lunge → Ertrinken.<br>
+            Keine äußeren Verletzungen vermerkt.<br><br>
+            <strong style="color: var(--red);">URTEIL NACH 24 STD.: SUIZID.</strong><br>
+            <span style="font-size: 10.5px; color: #444;">VERFÜGUNG: Überführung von Leichnam & persönlichen Sachen nach Schweden (12 Tage später).</span>
+          </div>
+        </div>
+
+        <!-- Beat 2: Both Notes neatly UNDER the Police Report with heading -->
+        <div class="reveal" data-step="po-2" style="margin-top: 22px;">
+          <div style="font-family: var(--font-mono); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; color: #16181B; margin-bottom: 10px; padding-left: 4px;">
+            JOURNALISTEN FINDEN HERAUS:
+          </div>
+          <div style="display: grid; grid-template-columns: 205px 1fr; gap: 18px; align-items: stretch;">
+            <div class="sticky" style="transform: rotate(-1.5deg); font-size: 15.5px;">
+              <strong style="font-size: 26px; color: var(--red);">800 m!</strong><br>
+              Rettungsschwimmer-Test: bis 2 m Tiefe waten (gute Schwimmerin!).
+            </div>
+
+            <div class="sticky violet" style="transform: rotate(0.8deg); font-size: 14.5px; padding: 12px 15px;">
+              <div style="display: grid; grid-template-columns: 185px 1fr; gap: 12px; align-items: center;">
+                <div>
+                  <strong style="font-size: 15.5px;">PUPPEN-TEST (WASSERLEICHE):</strong><br>
+                  Puppe + Tasche + Jacke <strong>800 m</strong> ins Meer → erst verstreut, <strong>nach Ebbe wieder nah beieinander</strong>!
+                </div>
+                <!-- Minimalist Coastal Cross-Section Sketch -->
+                <svg viewBox="0 0 360 118" width="100%" height="106" style="background: rgba(255,255,255,0.68); border: 1px solid rgba(31,24,43,0.22); border-radius: 3px;">
+                  <path d="M 105,46 Q 145,42 185,46 T 265,46 T 355,46 L 355,112 L 105,112 Z" fill="#A9CBE0" opacity="0.65"/>
+                  <path d="M 5,42 L 95,46 L 345,98 L 355,98 L 355,114 L 5,114 Z" fill="#D8C39E" stroke="#6B5639" stroke-width="1.6"/>
+                  <path d="M 290,34 Q 205,16 118,36" fill="none" stroke="#C1272D" stroke-width="2" stroke-dasharray="5,3"/>
+                  <polygon points="122,31 112,37 123,40" fill="#C1272D"/>
+                  <text x="204" y="18" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="9.5" font-weight="700" fill="#C1272D">Ebbe zieht alles zusammen</text>
+                  <line x1="95" y1="104" x2="318" y2="104" stroke="#1F182B" stroke-width="1.2"/>
+                  <line x1="95" y1="99" x2="95" y2="109" stroke="#1F182B" stroke-width="1.2"/>
+                  <line x1="318" y1="99" x2="318" y2="109" stroke="#1F182B" stroke-width="1.2"/>
+                  <text x="206" y="101" text-anchor="middle" font-family="Menlo, monospace" font-size="9.5" font-weight="700" fill="#1F182B">800 m (flacher Strand)</text>
+                  <line x1="322" y1="46" x2="322" y2="94" stroke="#1F182B" stroke-width="1.2" stroke-dasharray="2,2"/>
+                  <text x="327" y="73" font-family="Menlo, monospace" font-size="9" font-weight="700" fill="#1F182B">~2m</text>
+                  <circle cx="294" cy="48" r="4.5" fill="#1F182B"/>
+                  <line x1="294" y1="53" x2="294" y2="66" stroke="#1F182B" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="286" y1="57" x2="302" y2="57" stroke="#1F182B" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="271" y="50" width="11" height="8" rx="1.5" fill="#7A4F2B"/>
+                  <text x="288" y="84" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="8.5" fill="#1F182B">Puppe + Tasche</text>
+                  <circle cx="62" cy="40" r="3.5" fill="#C1272D"/>
+                  <rect x="44" y="38" width="9" height="6" rx="1" fill="#7A4F2B"/>
+                  <rect x="70" y="38" width="8" height="6" rx="1" fill="#3B424D"/>
+                  <text x="58" y="64" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="8.5" font-weight="700" fill="#1F182B">Ufer (nah</text>
+                  <text x="58" y="74" text-anchor="middle" font-family="Helvetica Neue, sans-serif" font-size="8.5" font-weight="700" fill="#1F182B">beieinander)</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           7. BOTTOM-LEFT: 12 TAGE SPÄTER IN SCHWEDEN (JEDES FOTO & POST-IT DIREKT AN SEINER SPUR!)
+      ========================================================= -->
+      <div class="item" id="cl-sweden" style="left: 95px; top: 1095px; width: 910px; height: 500px;">
+        <div class="sealed-cover" data-seal="sw-1" style="transform: rotate(-0.8deg);">
+          <div class="sealed-stamp">AKTE #07</div>
+          <div style="font-size: 15px; font-weight: 700;">NACH DEM FUND</div>
+          <div style="font-size: 11px; margin-top: 6px; opacity: 0.75;">NOCH VERSCHLOSSEN</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 36px 28px; padding-top: 16px;">
+          <!-- SPUR 01 + Nokia Polaroid directly attached on right -->
+          <div class="reveal" data-step="sw-1" style="display: flex; align-items: center; gap: 0;">
+            <div class="doc-paper" style="flex: 1; border-left: 4px solid var(--red); transform: rotate(-1deg); padding-right: 22px;">
+              <div class="tack"></div>
+              <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700;">SPUR 01 · NOKIA 3310</div>
+              <div style="font-size: 19px; font-weight: 700; margin: 5px 0;">Sand hinter dem Akku</div>
+              <div style="font-size: 13px; color: #444; line-height: 1.45;">Polizei hat das Handy nicht einmal geöffnet. SIM-Karte nie geprüft.</div>
+            </div>
+            <div class="polaroid" style="width: 145px; padding: 7px 7px 16px 7px; margin-left: -14px; transform: rotate(3.5deg); flex-shrink: 0; z-index: 6;">
+              <img src="assets/10ebb059-be56-4bed-8454-e70620ab24b6.avif" alt="Nokia 3310 Akku" style="width: 100%; height: 105px; object-fit: cover; display: block;">
+              <div style="font-family: var(--font-mono); font-size: 8.5px; color: #444; text-align: center; margin-top: 6px;">NOKIA 3310 · AKKU</div>
+            </div>
+          </div>
+
+          <!-- SPUR 02 + Filofax Polaroid directly attached on right -->
+          <div class="reveal" data-step="sw-1" style="display: flex; align-items: center; gap: 0;">
+            <div class="doc-paper" style="flex: 1; border-left: 4px solid var(--red); transform: rotate(0.9deg); padding-right: 22px;">
+              <div class="tack" id="t-sweden"></div>
+              <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700;">SPUR 02 · FEHLT SPURLOS</div>
+              <div style="font-size: 19px; font-weight: 700; margin: 5px 0;">Ihr Filofax ist weg</div>
+              <div style="font-size: 13px; color: #444; line-height: 1.45;">Ihr ständiger Kalender mit allen Kontakten spurlos verschwunden.</div>
+            </div>
+            <div class="polaroid" style="width: 145px; padding: 7px 7px 16px 7px; margin-left: -14px; transform: rotate(-3deg); flex-shrink: 0; z-index: 6;">
+              <img src="assets/Megamenu_Refills1_0d2b4782-1104-45ea-b1ef-999f6748fefb_2048x.avif" alt="Filofax Kalender" style="width: 100%; height: 105px; object-fit: cover; display: block;">
+              <div style="font-family: var(--font-mono); font-size: 8.5px; color: #444; text-align: center; margin-top: 6px;">FILOFAX (FEHLT)</div>
+            </div>
+          </div>
+
+          <!-- SPUR 03 + Yellow Sticky directly stuck on its bottom-right -->
+          <div class="doc-paper reveal" data-step="sw-2" style="border-left: 4px solid var(--red); transform: rotate(0.7deg); position: relative;">
+            <div class="tack"></div>
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700;">SPUR 03 · VERBINDUNGSDATEN</div>
+            <div style="font-size: 19px; font-weight: 700; margin: 5px 0;">4 Tage: 0 Anrufe</div>
+            <div style="font-size: 13px; color: #444; line-height: 1.45;">Laut Anbieter – obwohl Cat sie am Freitag live telefonieren sah.</div>
+            <div class="sticky" style="position: absolute; right: 14px; bottom: -56px; width: 195px; padding: 10px 14px; transform: rotate(-3deg); font-size: 16.5px; font-weight: 700; color: var(--red); text-align: center;">
+              0 Anrufe?!<br>Wie kann das sein?!
+            </div>
+          </div>
+
+          <!-- SPUR 04 -->
+          <div class="doc-paper reveal" data-step="sw-2" style="border-left: 4px solid var(--red); transform: rotate(-0.8deg);">
+            <div class="tack"></div>
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700;">SPUR 04 · E-MAIL-KONTO</div>
+            <div style="font-size: 19px; font-weight: 700; margin: 5px 0;">Postfach komplett leer</div>
+            <div style="font-size: 13px; color: #444; line-height: 1.45;">Posteingang, Gesendet, Papierkorb, Spam – restlos geleert.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           8. MID-RIGHT: OBDUKTIONEN IM DIREKTEN VERGLEICH (WIDERSPRUCH!) + KIESELALGEN
+      ========================================================= -->
+      <div class="item" id="cl-forensics" style="left: 1595px; top: 598px; width: 770px; height: 355px;">
+        <div style="display: grid; grid-template-columns: 315px 54px 1fr; gap: 10px; align-items: stretch; padding-top: 16px;">
+          <!-- Beat 1: 1. Obduktion Schottland -->
+          <div class="doc-paper reveal" data-step="fo-1" style="background: #EFEAE0; border: 1.5px solid #B6AEA0; transform: rotate(-1deg);">
+            <div class="tack" id="t-forensics"></div>
+            <div style="font-family: var(--font-mono); font-size: 10px; color: #555; font-weight: 700; border-bottom: 1.5px solid #999; padding-bottom: 6px; margin-bottom: 10px;">
+              1. OBDUKTION · SCHOTTLAND
+            </div>
+            <div style="font-size: 13.5px; line-height: 1.65; color: #4A4E55;">
+              • <strong>Verletzungen:</strong> Keine erwähnt<br>
+              • <strong>Fotos:</strong> verweigert („zu belastend“)<br>
+              • <strong>Haare:</strong> Keine Auffälligkeit<br>
+              • <strong>Ursache:</strong> Ertrunken im Meer
+            </div>
+          </div>
+
+          <!-- Center Contradiction Symbol (Beat 2) -->
+          <div class="reveal slam" data-step="fo-2" style="display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 36px; font-weight: 800; color: var(--red); box-shadow: none;">
+            ≠
+          </div>
+
+          <!-- Beat 2: 2. Obduktion London & Schweden -->
+          <div class="doc-paper reveal" data-step="fo-2" style="border: 2.5px solid var(--red); transform: rotate(0.9deg); position: relative;">
+            <div class="stamp reveal slam" data-step="fo-2" style="position: absolute; right: 12px; top: -14px; font-size: 11px; padding: 2px 8px;">WIDERSPRUCH</div>
+            <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700; border-bottom: 1.5px solid var(--red); padding-bottom: 6px; margin-bottom: 10px;">
+              2. OBDUKTION · LONDON & SCHWEDEN
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+              <div style="font-size: 13.5px; line-height: 1.6;">
+                • <strong class="hl-sweep">Blaue Flecken</strong> (Torso, Gesicht, Hals)<br>
+                • Im Londoner Bericht dokumentiert!<br>
+                • Haar <strong class="hl-sweep">grob abgesäbelt</strong> + kahle Stelle
+              </div>
+              <img src="assets/annie_dv.jpg" alt="Haar-Referenz" style="width: 66px; height: 84px; object-fit: cover; border: 1px solid #AAA; flex-shrink: 0;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Beat 3: Authentic German Medical/Forensic "Befundbericht" styled after real lab reports -->
+        <div class="doc-paper reveal" data-step="fo-3" style="margin: 22px 6px 0 6px; background: #FFFFFF; border: 1px solid #C8C3B8; transform: rotate(-0.5deg); font-family: var(--font-sans); padding: 14px 18px 13px 18px; color: #16181B;">
+          <!-- Header: Centered "Befundbericht" -->
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+            <span style="font-size: 9px; color: #666; line-height: 1.3;">Forensisches Labor · Schweden</span>
+            <strong style="font-size: 14px; letter-spacing: 0.02em;">Befundbericht</strong>
+            <span style="font-family: var(--font-mono); font-size: 8.5px; color: #666;">DEZ. 2005</span>
+          </div>
+
+          <!-- Two-row bordered Patient/Sample Box (exact reference layout) -->
+          <div style="border: 1px solid #767A7F; font-size: 9.5px; margin-bottom: 8px;">
+            <div style="display: flex; justify-content: space-between; padding: 3px 8px; border-bottom: 1px solid #767A7F;">
+              <span>Patient/in: <strong>Börjesson, Annie Kristina</strong></span>
+              <span>Geb.-Jahr: <strong>1975</strong></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 3px 8px; background: #FAFAFA;">
+              <span>Material: <strong>Lungengewebe (Kieselalgen-Test)</strong></span>
+              <span>Referenzort: <strong>Prestwick Beach (Meer)</strong></span>
+            </div>
+          </div>
+
+          <!-- Grey Table Header Bar (exact reference layout) -->
+          <div style="display: grid; grid-template-columns: 185px 115px 140px 1fr; background: #767A7F; color: #FFFFFF; font-size: 9px; font-weight: 700; padding: 4px 8px; margin-bottom: 5px;">
+            <span>Untersuchung</span>
+            <span>Ergebnis</span>
+            <span>Referenz (Meer)</span>
+            <span>Mikroskop / Norm</span>
+          </div>
+
+          <!-- Row 1: Meerwasser-Kieselalgen (rund) — expected high, actually NONE -->
+          <div style="display: grid; grid-template-columns: 185px 115px 140px 1fr; align-items: center; font-size: 10px; padding: 4px 8px; border-bottom: 1px solid #EFEFEF;">
+            <span>Meerwasser-Algen (rund)</span>
+            <strong>▼ Keine</strong>
+            <span style="color: #555;">Hoch (Salzwasser)</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="78" height="12" viewBox="0 0 78 12">
+                <rect x="0" y="2" width="78" height="8" fill="#F0F0F0" stroke="#DDD" stroke-width="0.6"/>
+                <rect x="26" y="2" width="44" height="8" fill="#D5D7DA"/>
+                <circle cx="8" cy="6" r="2.6" fill="#16181B"/>
+              </svg>
+              <svg width="24" height="24" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="18" fill="#F6F6F6" stroke="#888" stroke-width="1.2"/>
+                <circle cx="16" cy="17" r="5.5" fill="none" stroke="#555" stroke-width="1.4"/>
+                <circle cx="26" cy="25" r="4" fill="none" stroke="#555" stroke-width="1.3"/>
+              </svg>
+              <span style="font-size: 8.5px; color: #555;">erwartet: rund</span>
+            </div>
+          </div>
+
+          <!-- Row 2: Süßwasser-Kieselalgen (länglich) — Yellow Highlighted! -->
+          <div style="display: grid; grid-template-columns: 185px 115px 140px 1fr; align-items: center; font-size: 10px; padding: 4px 8px; border-bottom: 1px solid #EFEFEF;">
+            <span><span style="background: #FCE94F; padding: 1px 5px; border-radius: 6px; font-weight: 700;">Süßwasser-Algen (länglich)</span></span>
+            <strong style="color: var(--red);">▲ Sehr hoch</strong>
+            <span style="color: #555;">Keine (Meer)</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="78" height="12" viewBox="0 0 78 12">
+                <rect x="0" y="2" width="78" height="8" fill="#F0F0F0" stroke="#DDD" stroke-width="0.6"/>
+                <rect x="8" y="2" width="38" height="8" fill="#D5D7DA"/>
+                <circle cx="71" cy="6" r="2.8" fill="#C1272D"/>
+              </svg>
+              <svg width="24" height="24" viewBox="0 0 40 40">
+                <circle cx="20" cy="20" r="18" fill="#FDF2F2" stroke="#C1272D" stroke-width="1.4"/>
+                <ellipse cx="18" cy="15" rx="9" ry="2.5" transform="rotate(-20 18 15)" fill="none" stroke="#C1272D" stroke-width="1.5"/>
+                <ellipse cx="22" cy="25" rx="8" ry="2.2" transform="rotate(14 22 25)" fill="none" stroke="#C1272D" stroke-width="1.5"/>
+              </svg>
+              <span style="font-size: 8.5px; color: var(--red); font-weight: 700;">langer Kampf · Süßwasser!</span>
+            </div>
+          </div>
+
+          <!-- Row 3: Forensische Bewertung -->
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 9.5px; padding: 5px 8px 1px 8px;">
+            <span><span style="background: #FCE94F; padding: 1px 5px; border-radius: 6px; font-weight: 700;">Beurteilung:</span></span>
+            <strong style="color: var(--red);">Nicht im Meer ertrunken? Vermutung: in Süßwasser ertränkt & über Rampe an Strand gebracht.</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           9. TOP-RIGHT: DER FALSCHE "MARTIN" & TELEFONZELLE
+      ========================================================= -->
+      <div class="item" id="cl-martin" style="left: 2150px; top: 132px; width: 495px; height: 475px;">
+        <div class="sealed-cover" data-seal="ma-1" style="transform: rotate(1.2deg);">
+          <div class="sealed-stamp">AKTE #09</div>
+          <div style="font-size: 15px; font-weight: 700;">HINTERGRÜNDE</div>
+          <div style="font-size: 11px; margin-top: 6px; opacity: 0.75;">NOCH VERSCHLOSSEN</div>
+        </div>
+        <div class="doc-paper reveal" data-step="ma-1" style="position: absolute; left: 0; top: 16px; width: 245px; transform: rotate(2deg);">
+          <div class="tack" id="t-martin"></div>
+          <div style="font-family: var(--font-mono); font-size: 10px; color: var(--red); font-weight: 700;">SOMMER 2005 · CLUB</div>
+          <div style="font-size: 22px; font-weight: 700; margin: 4px 0;">„Martin“</div>
+          <div style="font-size: 13px; color: #444; line-height: 1.45;">
+            Angeblicher Rugby-Spieler. Im Clubhaus eiskalt.<br>
+            <strong>Echter Martin lebt in Neuseeland!</strong>
+          </div>
+          <svg class="martin-x" viewBox="0 0 100 100" style="position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); pointer-events: none; opacity: 0.28;">
+            <path d="M 10,10 L 90,90 M 90,10 L 10,90" stroke="#C1272D" stroke-width="10" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="sticky violet reveal" data-step="ma-2" style="position: absolute; left: 195px; top: 185px; width: 280px; transform: rotate(-2.5deg); font-size: 16.5px;">
+          <div class="tack"></div>
+          <strong>TELEFONZELLE → BRUDER:</strong><br>
+          „Fühle mich verfolgt — Angst vor Handy-Ortung!“
+        </div>
+
+        <div class="doc-paper reveal" data-step="ma-2" style="position: absolute; left: 12px; top: 275px; width: 280px; transform: rotate(-1deg); font-size: 13px;">
+          <div class="tack"></div>
+          <div style="font-family: var(--font-mono); font-size: 9.5px; color: var(--red); font-weight: 700;">ANRUF BEI CAT = IHRE MUTTER</div>
+          <div style="font-family: var(--font-sans); font-style: italic; margin: 4px 0;">„Du musst mir vertrauen – ich muss hier etwas in Ordnung bringen.“</div>
+          <div style="font-size: 11.5px; color: #555; margin-top: 4px;">Job verloren (verschwiegen) · WG: einsam/pleite.</div>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           10. BOTTOM-RIGHT: CIA-VERWECHSLUNG (SIDE-BY-SIDE) & STAATSGEHEIMNIS
+      ========================================================= -->
+      <div class="item" id="cl-cia" style="left: 1795px; top: 1030px; width: 865px; height: 565px;">
+        <div class="sealed-cover" data-seal="cia-1" style="transform: rotate(0.6deg);">
+          <div class="sealed-stamp">AKTE #10</div>
+          <div style="font-size: 15px; font-weight: 700;">WEITERE ERMITTLUNGEN</div>
+          <div style="font-size: 11px; margin-top: 6px; opacity: 0.75;">NOCH VERSCHLOSSEN</div>
+        </div>
+        <!-- Beat 1 & 2: CIA Target Dossier with Side-by-Side Face & Name Comparison -->
+        <div class="doc-paper reveal" data-step="cia-1" style="position: absolute; left: 0; top: 16px; width: 515px; background: #181B20; color: #F2EFE9; border: 1.5px solid #3B4049; padding: 18px 20px; transform: rotate(-0.8deg);">
+          <div class="tack" id="t-cia"></div>
+
+          <!-- CIA Seal Header (Minimalist Intelligence Dossier Style) -->
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 10px; margin-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <!-- Official CIA Seal -->
+              <img src="assets/images.png" alt="CIA Logo" style="width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0; display: block; box-shadow: 0 2px 8px rgba(0,0,0,0.45);">
+              <div>
+                <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: #D4AF37;">CENTRAL INTELLIGENCE AGENCY</div>
+                <div style="font-family: var(--font-mono); font-size: 9px; color: #9BA1AA; letter-spacing: 0.08em;">ZIELAKTE · PRESTWICK-DREHKREUZ (GUANTANAMO)</div>
+              </div>
+            </div>
+            <span style="font-family: var(--font-mono); font-size: 9px; border: 1.5px solid var(--red-bright); color: var(--red-bright); padding: 2px 6px; font-weight: 700;">GEHEIM</span>
+          </div>
+
+          <!-- Side-by-Side Photo & Name Comparison -->
+          <div style="display: grid; grid-template-columns: 1fr 26px 1fr; gap: 10px; align-items: center;">
+            <!-- Left: Annie Kristina Börjesson -->
+            <div style="background: #FAF7F0; color: #1B1C1E; padding: 8px 8px 10px 8px; border: 1px solid #444;">
+              <div style="position: relative; overflow: hidden; height: 185px;">
+                <img src="assets/boerjesson_cover.webp" alt="Annie Kristina Börjesson" style="width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block;">
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 8.5px; color: #666; margin-top: 7px;">PASSAGIERIN · PRESTWICK</div>
+              <div style="font-family: var(--font-sans); font-size: 14.5px; font-weight: 700; margin-top: 2px;">
+                Annie <span class="hl-sweep">Kristina Börjesson</span>
+              </div>
+            </div>
+
+            <!-- Center Match Symbol -->
+            <div class="reveal" data-step="cia-2" style="text-align: center; font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: var(--red-bright);">
+              ≈
+            </div>
+
+            <!-- Right: Kristina Borjesson (US Journalist) with Target Reticle -->
+            <div class="reveal" data-step="cia-2" style="background: #FAF7F0; color: #1B1C1E; padding: 8px 8px 10px 8px; border: 2px solid var(--red-bright); position: relative;">
+              <div style="position: relative; overflow: hidden; height: 185px;">
+                <img src="assets/gettyimages-56557089-612x612.jpg" alt="Kristina Borjesson" class="focus-pull" style="width: 100%; height: 100%; object-fit: cover; object-position: center 8%; transform: scale(1.24); transform-origin: center 16%; display: block;">
+                <!-- Subtle Red Target Crosshair Overlay -->
+                <svg class="reticle-svg" viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;">
+                  <circle cx="50" cy="44" r="30" fill="none" stroke="#E0353B" stroke-width="1.6" stroke-dasharray="4,3"/>
+                  <line x1="50" y1="8" x2="50" y2="20" stroke="#E0353B" stroke-width="1.6"/>
+                  <line x1="50" y1="68" x2="50" y2="80" stroke="#E0353B" stroke-width="1.6"/>
+                  <line x1="14" y1="44" x2="26" y2="44" stroke="#E0353B" stroke-width="1.6"/>
+                  <line x1="74" y1="44" x2="86" y2="44" stroke="#E0353B" stroke-width="1.6"/>
+                </svg>
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 8.5px; color: var(--red); font-weight: 700; margin-top: 7px;">ZIELPERSON · US-JOURNALISTIN</div>
+              <div style="font-family: var(--font-sans); font-size: 14.5px; font-weight: 700; margin-top: 2px;">
+                <span class="hl-sweep">Kristina Borjesson</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="reveal" data-step="cia-2" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.18); font-family: var(--font-mono); font-size: 10.5px; color: #FF9C9F; display: flex; justify-content: space-between;">
+            <span>VERDACHT: TÖDLICHE VERWECHSLUNG</span>
+            <span>CIA-FLÜGE VIA PRESTWICK</span>
+          </div>
+        </div>
+
+        <!-- Beat 3: Swedish Parliament Photo + Redacted State Secret Document -->
+        <div class="reveal" data-step="cia-3" style="position: absolute; right: 0; top: 18px; width: 325px; display: flex; flex-direction: column; gap: 14px;">
+          <div class="polaroid" style="padding: 9px 9px 20px 9px; transform: rotate(1.5deg); position: relative;">
+            <img src="assets/riksdag_schweden.jpg" alt="Schwedisches Parlament (Riksdagshuset)" style="width: 100%; height: 155px; object-fit: cover; display: block; filter: contrast(1.04) saturate(0.88);">
+            <!-- Crisp Swedish Flag Badge -->
+            <svg width="42" height="26" viewBox="0 0 16 10" style="position: absolute; top: 16px; right: 16px; border: 1.5px solid #FFFFFF; box-shadow: 0 3px 8px rgba(0,0,0,0.45); display: block;">
+              <rect width="16" height="10" fill="#006AA7"/>
+              <rect x="5" y="0" width="2" height="10" fill="#FECC02"/>
+              <rect x="0" y="4" width="16" height="2" fill="#FECC02"/>
+            </svg>
+            <div style="font-family: var(--font-mono); font-size: 9.5px; color: #444; text-align: center; margin-top: 7px; letter-spacing: 0.06em;">
+              SCHWEDISCHES PARLAMENT · STOCKHOLM
+            </div>
+          </div>
+
+          <div class="doc-paper" style="font-family: var(--font-mono); font-size: 11px; line-height: 1.6; transform: rotate(-1deg);">
+            <div class="tack"></div>
+            <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #1B1C1E; padding-bottom: 8px; margin-bottom: 10px;">
+              <strong>AKTENEINSICHT</strong>
+              <span style="border: 2px solid var(--red); color: var(--red); font-weight: 800; padding: 1px 6px; font-size: 9.5px;">STAATSGEHEIMNIS</span>
+            </div>
+            <p style="margin-bottom: 8px;">
+              <strong>Korrespondenz Schweden / Großbritannien:</strong><br>
+              Vorfall Prestwick (03.–04.12.2005): Angaben zu <span class="redact" style="width: 92px;"></span> sowie die Beteiligung von <span class="redact" style="width: 112px;"></span> bleiben <strong>GESPERRT</strong>.
+            </p>
+            <div style="background: rgba(193,39,45,0.12); border-left: 3.5px solid var(--red); padding: 8px 10px; font-weight: 700; font-size: 11.5px;">
+              „Könnte die internationalen Beziehungen beeinträchtigen.“
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /#cork-surface -->
+  </div><!-- /#board-world -->
+</div><!-- /#viewport -->
+
+<!-- Final discussion overlay removed for 100% pure zoomed-out corkboard finale -->
+
+<!-- Navigation Controls (Zurück / Weiter) -->
+<nav id="nav-controls" aria-label="Präsentationsnavigation">
+  <button id="btn-prev" class="nav-btn" type="button" aria-label="Zurück">← Zurück</button>
+  <button id="btn-next" class="nav-btn primary" type="button" aria-label="Weiter">Weiter →</button>
+</nav>
+
+<script>
+  const world = document.getElementById('board-world');
+  const stepNum = document.getElementById('step-num');
+  const stepTitle = document.getElementById('step-title');
+  const discStrip = document.getElementById('discussion-strip');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+
+  const STEPS = [
+    { title: 'Die Ermittlungswand (Überblick)', target: 'WALL', pad: 30, reveals: [], yarns: [] },
+    { title: '01 · Annie Kristina Börjesson',   target: 'cl-annie', pad: 70, reveals: [], yarns: [] },
+
+    { title: '02 · Geldautomat (Abgelehnt)',    target: 'cl-flight', pad: 70, reveals: ['fl-1'], yarns: ['y-3'] },
+    { title: '02 · Ryanair-Ticket (PIK → GSE)', target: 'cl-flight', pad: 70, reveals: ['fl-2'], yarns: [] },
+    { title: '02 · TWIST: Nicht an Bord',       target: 'cl-flight', pad: 70, reveals: ['fl-3'], yarns: [] },
+
+    { title: '03 · 15:14 Uhr · CCTV Terminal',  target: 'cl-cctv', pad: 75, reveals: ['cc-1'], yarns: ['y-4'] },
+    { title: '03 · TWIST: 3 Min. Blinder Fleck',target: 'cl-cctv', pad: 75, reveals: ['cc-2'], yarns: [] },
+    { title: '03 · 15:23 Uhr · Schock & 16:05', target: 'cl-cctv', pad: 75, reveals: ['cc-3'], yarns: [] },
+
+    { title: '04 · Fundort Prestwick Beach',    target: 'cl-beach', pad: 75, reveals: ['be-1'], yarns: ['y-2'] },
+    { title: '05 · Route: Die letzten 48 Std.', target: 'cl-map', pad: 65, reveals: [], yarns: ['y-1'] },
+
+    { title: '06 · Polizeibericht Schottland',  target: 'cl-police', pad: 75, reveals: [], yarns: ['y-5'] },
+    { title: '06 · STEMPEL: Akte geschlossen',  target: 'cl-police', pad: 75, reveals: ['po-1'], yarns: [], shakePolice: true },
+    { title: '06 · TWIST: 800 m & Puppen-Test', target: 'cl-police', pad: 75, reveals: ['po-2'], yarns: [] },
+
+    { title: '07 · TWIST: Nokia 3310 & Filofax',target: 'cl-sweden', pad: 75, reveals: ['sw-1'], yarns: ['y-6'] },
+    { title: '07 · TWIST: 0 Anrufe & 0 Mails',  target: 'cl-sweden', pad: 75, reveals: ['sw-2'], yarns: [] },
+
+    { title: '08 · 1. Obduktion (Schottland)',  target: 'cl-forensics', pad: 65, reveals: ['fo-1'], yarns: ['y-7'] },
+    { title: '08 · WIDERSPRUCH: 2. Obduktion!', target: 'cl-forensics', pad: 65, reveals: ['fo-2'], yarns: [] },
+    { title: '08 · SCHOCK: Süßwasser-Algen!',   target: 'cl-forensics', pad: 65, reveals: ['fo-3'], yarns: [] },
+
+    { title: '09 · Der falsche „Martin“',       target: 'cl-martin', pad: 75, reveals: ['ma-1'], yarns: ['y-8'] },
+    { title: '09 · Telefonzelle & Mutter-Anruf',target: 'cl-martin', pad: 75, reveals: ['ma-2'], yarns: [] },
+
+    { title: '10 · Prestwick = CIA-Hub',        target: 'cl-cia', pad: 70, reveals: ['cia-1'], yarns: ['y-9'] },
+    { title: '10 · FINALE: Kristina Borjesson', target: 'cl-cia', pad: 70, reveals: ['cia-2'], yarns: ['y-cia'] },
+    { title: '10 · STAATSGEHEIMNIS',            target: 'cl-cia', pad: 70, reveals: ['cia-3'], yarns: [] },
+
+    { title: '11 · Gesamtbild · Diskussion',    target: 'WALL', pad: 40, reveals: [], yarns: [], finale: true }
+  ];
+
+  let current = 0;
+  let manualWall = false;
+
+  function layoutYarn() {
+    const cork = document.getElementById('cork-surface');
+    const prevTransform = world.style.transform;
+    const prevTrans = world.style.transition;
+    world.style.transition = 'none';
+    world.style.transform = 'none';
+    const cRect = cork.getBoundingClientRect();
+
+    function pt(id) {
+      const el = document.getElementById(id);
+      const r = el.getBoundingClientRect();
+      return { x: r.left - cRect.left + r.width / 2, y: r.top - cRect.top + r.height / 2 };
+    }
+
+    const pairs = [
+      ['y-1',   't-annie',    't-map',       42],
+      ['y-2',   't-annie',    't-beach',     52],
+      ['y-3',   't-map',      't-flight',    65],
+      ['y-4',   't-flight',   't-cctv',      55],
+      ['y-5',   't-cctv',     't-police',    60],
+      ['y-6',   't-police',   't-sweden',    70],
+      ['y-7',   't-sweden',   't-forensics', 75],
+      ['y-8',   't-forensics','t-martin',    55],
+      ['y-9',   't-martin',   't-cia',       80],
+      ['y-cia', 't-cctv',     't-cia',       90]
+    ];
+
+    pairs.forEach(([pathId, aId, bId, sag]) => {
+      const a = pt(aId), b = pt(bId);
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 + sag;
+      const p = document.getElementById(pathId);
+      if (p) p.setAttribute('d', `M ${a.x.toFixed(1)},${a.y.toFixed(1)} Q ${mx.toFixed(1)},${my.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}`);
+    });
+
+    world.style.transform = prevTransform;
+    void world.offsetWidth;
+    world.style.transition = prevTrans;
+  }
+
+  function moveCamera(targetId, pad = 70) {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    if (targetId === 'WALL') {
+      const W = 2800, H = 1760;
+      const scale = Math.min((vw - 44) / W, (vh - 44) / H);
+      const tx = (vw - W * scale) / 2;
+      const ty = (vh - H * scale) / 2;
+      world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+      return;
+    }
+
+    const el = document.getElementById(targetId);
+    if (!el) return;
+    const x = el.offsetLeft + 46;
+    const y = el.offsetTop + 46;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+
+    const scale = Math.min((vw - pad * 2) / w, (vh - pad * 2 - 44) / h, 1.55);
+    const tx = vw / 2 - (x + w / 2) * scale;
+    const ty = (vh - 24) / 2 - (y + h / 2) * scale;
+    world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+  }
+
+  function goTo(idx) {
+    current = Math.max(0, Math.min(STEPS.length - 1, idx));
+    manualWall = false;
+
+    const shownSet = new Set();
+    const yarnSet = new Set();
+    for (let i = 0; i <= current; i++) {
+      STEPS[i].reveals.forEach(r => shownSet.add(r));
+      STEPS[i].yarns.forEach(y => yarnSet.add(y));
+    }
+
+    // On initial Overview (Step 0), pre-show non-spoiler base evidence so the board looks rich & full!
+    const overviewBase = ['fl-1', 'fl-2', 'cc-1', 'fo-1'];
+    document.querySelectorAll('.reveal').forEach(el => {
+      const k = el.getAttribute('data-step');
+      const showNow = shownSet.has(k) || (current === 0 && overviewBase.includes(k));
+      el.classList.toggle('shown', showNow);
+    });
+
+    // Open sealed mystery folder covers once their cluster is unlocked
+    document.querySelectorAll('.sealed-cover').forEach(el => {
+      const key = el.getAttribute('data-seal');
+      el.classList.toggle('opened', shownSet.has(key));
+    });
+
+    document.querySelectorAll('.yarn').forEach(el => {
+      el.classList.toggle('lit', yarnSet.has(el.id));
+    });
+
+    const s = STEPS[current];
+    moveCamera(s.target, s.pad);
+
+    // Spotlight dimming + focus-pull activation on zoomed cluster (and full sharp on WALL)
+    document.querySelectorAll('.item').forEach(el => {
+      el.classList.toggle('dimmed', s.target !== 'WALL' && el.id !== s.target);
+      el.classList.toggle('active-focus', s.target === 'WALL' || el.id === s.target);
+    });
+
+    // Trigger animated Scotland route drawing once we reach Step 9 (cl-map) or later
+    const route = document.getElementById('scotland-route');
+    if (route) route.classList.toggle('drawn', current >= 9);
+
+    // Beach crime-scene dramatic color drain + "LEICHENFUND" banner on Klick 09 (be-1)
+    const beachPol = document.getElementById('beach-polaroid');
+    if (beachPol) beachPol.classList.toggle('beach-crime', shownSet.has('be-1'));
+
+    // Ticket passenger name: blurred until "NICHT AN BORD" hits (fl-3), then vanishes!
+    const paxName = document.getElementById('ticket-pax-name');
+    const paxStatus = document.getElementById('ticket-pax-status');
+    const notBoarded = shownSet.has('fl-3');
+    if (paxName) paxName.classList.toggle('vanish', notBoarded);
+    if (paxStatus) paxStatus.classList.toggle('shown-status', notBoarded);
+
+    // Impact shake when "AKTE GESCHLOSSEN · SUIZID" stamp slams down!
+    const polPaper = document.getElementById('police-paper');
+    if (polPaper) {
+      polPaper.classList.remove('shake-hit');
+      if (s.shakePolice) {
+        void polPaper.offsetWidth;
+        polPaper.classList.add('shake-hit');
+      }
+    }
+
+    // Progressive Pixelation -> Full Resolution Enhance for BOTH CCTV images AFTER transition!
+    if (current === 5) {
+      runPixelEnhance('cctv-img-1', 'cctv-cvs-1', 1000, 0.15);
+    } else if (current === 7) {
+      runPixelEnhance('cctv-img-2', 'cctv-cvs-2', 420, 0.12);
+    } else if (current < 5) {
+      drawPixelated('cctv-img-1', 'cctv-cvs-1', 14, 0.15);
+      drawPixelated('cctv-img-2', 'cctv-cvs-2', 14, 0.12);
+    } else if (current < 7) {
+      drawPixelated('cctv-img-2', 'cctv-cvs-2', 14, 0.12);
+    } else {
+      const c1 = document.getElementById('cctv-cvs-1');
+      const c2 = document.getElementById('cctv-cvs-2');
+      if (c1) c1.style.opacity = '0';
+      if (c2) c2.style.opacity = '0';
+    }
+
+    if (stepNum) stepNum.textContent = `${String(current + 1).padStart(2, '0')} / ${STEPS.length}`;
+    if (stepTitle) stepTitle.textContent = s.title;
+    if (discStrip) discStrip.classList.toggle('visible', Boolean(s.finale));
+    if (btnPrev) btnPrev.disabled = current === 0;
+    if (btnNext) btnNext.disabled = current === STEPS.length - 1;
+  }
+
+  if (btnPrev) {
+    btnPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo(current - 1);
+    });
+  }
+  if (btnNext) {
+    btnNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo(current + 1);
+    });
+  }
+
+  function toggleWall() {
+    manualWall = !manualWall;
+    if (manualWall) {
+      moveCamera('WALL');
+      document.querySelectorAll('.item').forEach(el => el.classList.remove('dimmed'));
+      if (stepTitle) stepTitle.textContent = 'Ganze Ermittlungswand';
+    } else {
+      goTo(current);
+    }
+  }
+
+  document.querySelectorAll('.item').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = STEPS.findIndex(s => s.target === el.id);
+      if (idx !== -1) goTo(idx);
+    });
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) {
+      e.preventDefault(); goTo(current + 1);
+    } else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key.toLowerCase() === 'o') {
+      toggleWall();
+    } else if (e.key.toLowerCase() === 'f') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (manualWall) moveCamera('WALL');
+    else moveCamera(STEPS[current].target, STEPS[current].pad);
+  });
+
+  const pixelTimers = {};
+
+  function drawPixelated(imgId, cvsId, blockW, cropYRatio) {
+    const img = document.getElementById(imgId);
+    const cvs = document.getElementById(cvsId);
+    if (!img || !cvs || !img.naturalWidth) return;
+    cvs.style.opacity = '1';
+    const ctx = cvs.getContext('2d');
+    const cw = cvs.width, ch = cvs.height;
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    // Match object-fit: cover + object-position: center (cropYRatio)
+    const scale = Math.max(cw / iw, ch / ih);
+    const sw = cw / scale, sh = ch / scale;
+    const sx = (iw - sw) / 2;
+    const sy = (ih - sh) * cropYRatio;
+
+    const bh = Math.max(8, Math.round(blockW * (ch / cw)));
+    const off = document.createElement('canvas');
+    off.width = blockW;
+    off.height = bh;
+    const octx = off.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, blockW, bh);
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.drawImage(off, 0, 0, blockW, bh, 0, 0, cw, ch);
+  }
+
+  function runPixelEnhance(imgId, cvsId, startDelay, cropYRatio) {
+    if (pixelTimers[cvsId]) {
+      pixelTimers[cvsId].forEach(t => clearTimeout(t));
+    }
+    pixelTimers[cvsId] = [];
+    drawPixelated(imgId, cvsId, 14, cropYRatio);
+    const levels = [22, 34, 52, 82, 130];
+    levels.forEach((lvl, i) => {
+      pixelTimers[cvsId].push(setTimeout(() => {
+        drawPixelated(imgId, cvsId, lvl, cropYRatio);
+      }, startDelay + i * 185));
+    });
+    pixelTimers[cvsId].push(setTimeout(() => {
+      const cvs = document.getElementById(cvsId);
+      if (cvs) cvs.style.opacity = '0';
+    }, startDelay + levels.length * 185 + 120));
+  }
+
+  window.addEventListener('load', () => {
+    const p = new URLSearchParams(window.location.search);
+    const start = parseInt(p.get('step') || '0', 10);
+    drawPixelated('cctv-img-1', 'cctv-cvs-1', 14, 0.15);
+    drawPixelated('cctv-img-2', 'cctv-cvs-2', 14, 0.12);
+    world.style.transition = 'none';
+    goTo(Number.isNaN(start) ? 0 : start);
+    void world.offsetWidth;
+    world.style.transition = '';
+  });
+</script>
+</body>
+</html>
